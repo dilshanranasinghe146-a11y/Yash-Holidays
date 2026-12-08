@@ -22,6 +22,13 @@ import {
   Sliders,
   Mail,
   Clock,
+  ArrowLeftRight,
+  ArrowRight,
+  Route,
+  X,
+  RotateCcw,
+  Info,
+  ChevronDown,
 } from 'lucide-react';
 import {
   WhatsAppIcon,
@@ -398,6 +405,167 @@ export const VisaServicesPage = ({
   );
 };
 
+const POPULAR_AIRPORTS = [
+  { code: 'CMB', name: 'Bandaranaike Intl Arpt', city: 'Colombo', country: 'Sri Lanka' },
+  { code: 'LHR', name: 'London Heathrow Arpt', city: 'London', country: 'United Kingdom' },
+  { code: 'LGW', name: 'London Gatwick Arpt', city: 'London', country: 'United Kingdom' },
+  { code: 'MAN', name: 'Manchester Airport', city: 'Manchester', country: 'United Kingdom' },
+  { code: 'YYZ', name: 'Toronto Pearson Intl Arpt', city: 'Toronto', country: 'Canada' },
+  { code: 'YVR', name: 'Vancouver Intl Arpt', city: 'Vancouver', country: 'Canada' },
+  { code: 'AKL', name: 'Auckland Intl Arpt', city: 'Auckland', country: 'New Zealand' },
+  { code: 'JFK', name: 'John F. Kennedy Intl Arpt', city: 'New York', country: 'USA' },
+  { code: 'LAX', name: 'Los Angeles Intl Arpt', city: 'Los Angeles', country: 'USA' },
+  { code: 'NRT', name: 'Narita Intl Arpt', city: 'Tokyo', country: 'Japan' },
+  { code: 'HND', name: 'Haneda Airport', city: 'Tokyo', country: 'Japan' },
+  { code: 'KIX', name: 'Kansai Intl Arpt', city: 'Osaka', country: 'Japan' },
+  { code: 'PVG', name: 'Pudong Intl Arpt', city: 'Shanghai', country: 'China' },
+  { code: 'PEK', name: 'Beijing Capital Intl Arpt', city: 'Beijing', country: 'China' },
+  { code: 'CAN', name: 'Baiyun Intl Arpt', city: 'Guangzhou', country: 'China' },
+  { code: 'KUL', name: 'Kuala Lumpur International Arpt', city: 'Kuala Lumpur', country: 'Malaysia' },
+  { code: 'SIN', name: 'Changi Intl Arpt', city: 'Singapore', country: 'Singapore' },
+  { code: 'BKK', name: 'Suvarnabhumi Airport', city: 'Bangkok', country: 'Thailand' },
+  { code: 'DMK', name: 'Don Mueang Intl Arpt', city: 'Bangkok', country: 'Thailand' },
+  { code: 'HKT', name: 'Phuket Intl Arpt', city: 'Phuket', country: 'Thailand' },
+  { code: 'SGN', name: 'Tan Son Nhat Intl Arpt', city: 'Ho Chi Minh City', country: 'Vietnam' },
+  { code: 'HAN', name: 'Noi Bai Intl Arpt', city: 'Hanoi', country: 'Vietnam' },
+  { code: 'DAD', name: 'Da Nang Intl Arpt', city: 'Da Nang', country: 'Vietnam' },
+  { code: 'DEL', name: 'Indira Gandhi Intl Arpt', city: 'New Delhi', country: 'India' },
+  { code: 'MAA', name: 'Chennai Intl Arpt', city: 'Chennai', country: 'India' },
+  { code: 'BOM', name: 'Chhatrapati Shivaji Intl', city: 'Mumbai', country: 'India' },
+  { code: 'MLE', name: 'Velana Intl Arpt', city: 'Malé', country: 'Maldives' },
+  { code: 'DPS', name: 'Ngurah Rai Intl Arpt', city: 'Bali (Denpasar)', country: 'Indonesia' },
+  { code: 'GYD', name: 'Heydar Aliyev Intl Arpt', city: 'Baku', country: 'Azerbaijan' },
+  { code: 'DXB', name: 'Dubai Intl Arpt', city: 'Dubai', country: 'UAE' },
+  { code: 'AUH', name: 'Zayed Intl Arpt', city: 'Abu Dhabi', country: 'UAE' },
+  { code: 'DOH', name: 'Hamad Intl Arpt', city: 'Doha', country: 'Qatar' },
+  { code: 'MEL', name: 'Melbourne Tullamarine', city: 'Melbourne', country: 'Australia' },
+  { code: 'SYD', name: 'Sydney Kingsford Smith', city: 'Sydney', country: 'Australia' },
+  { code: 'CDG', name: 'Charles de Gaulle Arpt', city: 'Paris', country: 'France' },
+  { code: 'FRA', name: 'Frankfurt Airport', city: 'Frankfurt', country: 'Germany' },
+];
+
+const formatAirportLabel = (ap) => `(${ap.code}) ${ap.name}, ${ap.city}, ${ap.country}`;
+
+const AirportAutocompleteInput = ({
+  id,
+  name,
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+}) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const wrapperRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const query = (value || '').trim().toLowerCase();
+  const filteredAirports = React.useMemo(() => {
+    if (!query) return POPULAR_AIRPORTS.slice(0, 12);
+    return POPULAR_AIRPORTS.filter((ap) => {
+      const full = formatAirportLabel(ap).toLowerCase();
+      return (
+        ap.code.toLowerCase().includes(query) ||
+        ap.city.toLowerCase().includes(query) ||
+        ap.country.toLowerCase().includes(query) ||
+        ap.name.toLowerCase().includes(query) ||
+        full.includes(query)
+      );
+    }).slice(0, 10);
+  }, [query]);
+
+  return (
+    <div ref={wrapperRef} className="relative w-full">
+      <input
+        id={id}
+        name={name}
+        type="text"
+        autoComplete="off"
+        aria-label={ariaLabel}
+        placeholder={placeholder}
+        value={value}
+        onFocus={() => setIsOpen(true)}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setIsOpen(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setIsOpen(false);
+        }}
+        className="travel-input w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm min-h-[44px] bg-white truncate"
+      />
+
+      {value ? (
+        <button
+          type="button"
+          aria-label={`Clear ${ariaLabel || 'airport'}`}
+          onClick={() => {
+            onChange('');
+            setIsOpen(true);
+          }}
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--sky-100)] transition-colors"
+        >
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      ) : (
+        <span
+          className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+          aria-hidden="true"
+        >
+          <ChevronDown className="w-4 h-4" />
+        </span>
+      )}
+
+      {isOpen && filteredAirports.length > 0 && (
+        <ul
+          role="listbox"
+          className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-56 overflow-y-auto rounded-xl bg-white border border-[var(--sky-200)] shadow-lg py-1.5"
+        >
+          {filteredAirports.map((ap) => {
+            const label = formatAirportLabel(ap);
+            return (
+              <li key={ap.code} role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={value === label}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onChange(label);
+                    setIsOpen(false);
+                  }}
+                  className="w-full text-left px-3.5 py-2.5 min-h-[44px] hover:bg-[var(--sky-100)] flex items-start gap-2.5 transition-colors"
+                >
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ocean-700)] bg-[var(--sky-100)] px-1.5 py-0.5 rounded shrink-0 mt-0.5">
+                    {ap.code}
+                  </span>
+                  <span className="text-xs text-[var(--ink)] leading-snug">
+                    <span className="font-semibold">{ap.city}, {ap.country}</span>
+                    <span className="block text-[11px] text-[var(--muted)]">{ap.name}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+const DEFAULT_MULTI_CITY_LEGS = [
+  { id: 'leg-1', from: '(CMB) Bandaranaike Intl Arpt, Colombo, Sri Lanka', to: '', departDate: '' },
+  { id: 'leg-2', from: '', to: '', departDate: '' },
+];
+
 export const AirTicketsPage = ({
   flightForm,
   setFlightForm,
@@ -409,7 +577,97 @@ export const AirTicketsPage = ({
   sendFlightQuoteToWhatsApp,
   airlinePartners,
   flightRoutesTable,
-}) => (
+}) => {
+  const legs = Array.isArray(flightForm.legs) && flightForm.legs.length >= 2
+    ? flightForm.legs
+    : DEFAULT_MULTI_CITY_LEGS;
+
+  const handleLegFieldChange = (index, field, newValue) => {
+    setFlightForm((prev) => {
+      const currentLegs = Array.isArray(prev.legs) && prev.legs.length >= 2
+        ? prev.legs
+        : DEFAULT_MULTI_CITY_LEGS;
+      const oldTo = currentLegs[index]?.to || '';
+      const updated = currentLegs.map((leg, i) => {
+        if (i === index) {
+          return { ...leg, [field]: newValue };
+        }
+        // Smart chaining: auto-link next leg's origin when user sets this leg's destination
+        if (field === 'to' && i === index + 1 && (!leg.from || leg.from === oldTo)) {
+          return { ...leg, from: newValue };
+        }
+        return leg;
+      });
+      return { ...prev, legs: updated };
+    });
+  };
+
+  const handleSwapLeg = (index) => {
+    setFlightForm((prev) => {
+      const currentLegs = Array.isArray(prev.legs) && prev.legs.length >= 2
+        ? prev.legs
+        : DEFAULT_MULTI_CITY_LEGS;
+      const updated = currentLegs.map((leg, i) =>
+        i === index ? { ...leg, from: leg.to, to: leg.from } : leg
+      );
+      return { ...prev, legs: updated };
+    });
+  };
+
+  const handleAddLeg = () => {
+    setFlightForm((prev) => {
+      const currentLegs = Array.isArray(prev.legs) && prev.legs.length >= 2
+        ? prev.legs
+        : DEFAULT_MULTI_CITY_LEGS;
+      if (currentLegs.length >= 5) return prev;
+      const lastLeg = currentLegs[currentLegs.length - 1];
+      return {
+        ...prev,
+        legs: [
+          ...currentLegs,
+          {
+            id: `leg-${Date.now()}-${currentLegs.length + 1}`,
+            from: lastLeg?.to || '',
+            to: '',
+            departDate: '',
+          },
+        ],
+      };
+    });
+  };
+
+  const handleRemoveLeg = (index) => {
+    setFlightForm((prev) => {
+      const currentLegs = Array.isArray(prev.legs) && prev.legs.length >= 2
+        ? prev.legs
+        : DEFAULT_MULTI_CITY_LEGS;
+      if (currentLegs.length <= 2) return prev;
+      return {
+        ...prev,
+        legs: currentLegs.filter((_, i) => i !== index),
+      };
+    });
+  };
+
+  const handleResetLegs = () => {
+    setFlightForm((prev) => ({
+      ...prev,
+      legs: [
+        { id: `leg-${Date.now()}-1`, from: '(CMB) Bandaranaike Intl Arpt, Colombo, Sri Lanka', to: '', departDate: '' },
+        { id: `leg-${Date.now()}-2`, from: '', to: '', departDate: '' },
+      ],
+    }));
+  };
+
+  const handleSwapStandard = () => {
+    setFlightForm((prev) => ({
+      ...prev,
+      from: prev.to,
+      to: prev.from,
+    }));
+  };
+
+  return (
   <div className="pt-16 min-[1101px]:pt-[74px]">
     {/* Air Tickets Hero */}
     <section className="relative py-16 sm:py-20 overflow-hidden bg-mesh-sky border-b border-[var(--sky-200)]">
@@ -448,7 +706,7 @@ export const AirTicketsPage = ({
     <section className="section-space bg-[var(--mist)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-white border border-[var(--sky-200)] shadow-card">
+          <div className="lg:col-span-7 p-5 sm:p-8 rounded-3xl bg-white border border-[var(--sky-200)] shadow-card">
             <div className="flex items-center justify-between pb-6 mb-6 border-b border-[var(--sky-100)]">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-[var(--ocean-700)]">
@@ -462,98 +720,246 @@ export const AirTicketsPage = ({
             </div>
 
             <form aria-labelledby="flight-form-heading" onSubmit={sendFlightQuoteToWhatsApp} className="space-y-5">
-              <div className="flex flex-wrap gap-2">
-                {['Round Trip', 'One Way', 'Multi-City'].map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setFlightForm({ ...flightForm, tripType: type })}
-                    className={`min-h-[44px] px-4 py-2 rounded-[9px] text-xs font-bold uppercase tracking-wider border transition-colors ${
-                      flightForm.tripType === type
-                        ? 'bg-[var(--ocean-700)] text-white border-[var(--ocean-700)]'
-                        : 'bg-[var(--mist)] text-[var(--ink)] border-[var(--sky-200)] hover:border-[var(--ocean-500)]'
-                    }`}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="flight-from"
-                    className="block text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold"
-                  >
-                    Origin Airport
-                  </label>
-                  <input
-                    id="flight-from"
-                    name="from"
-                    type="text"
-                    value={flightForm.from}
-                    onChange={(e) => setFlightForm({ ...flightForm, from: e.target.value })}
-                    className="travel-input w-full px-4 py-2.5"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="flight-to"
-                    className="block text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold"
-                  >
-                    Destination (City / Country)
-                  </label>
-                  <input
-                    id="flight-to"
-                    name="to"
-                    type="text"
-                    placeholder="e.g., London, Toronto, Auckland, Tokyo, Bangkok..."
-                    value={flightForm.to}
-                    onChange={(e) => setFlightForm({ ...flightForm, to: e.target.value })}
-                    className="travel-input w-full px-4 py-2.5"
-                  />
+              <div>
+                <p className="text-xs uppercase tracking-wider text-[var(--ink)] mb-2 font-semibold">
+                  Trip Type
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { type: 'Round Trip', Icon: ArrowLeftRight },
+                    { type: 'One Way', Icon: ArrowRight },
+                    { type: 'Multi-City', Icon: Route },
+                  ].map(({ type, Icon }) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setFlightForm({ ...flightForm, tripType: type })}
+                      className={`min-h-[44px] px-4 py-2 rounded-[10px] text-xs font-bold uppercase tracking-wider border inline-flex items-center gap-2 transition-colors ${
+                        flightForm.tripType === type
+                          ? 'bg-[var(--ocean-700)] text-white border-[var(--ocean-700)] shadow-sm'
+                          : 'bg-[var(--mist)] text-[var(--ink)] border-[var(--sky-200)] hover:border-[var(--ocean-500)] hover:bg-[var(--sky-100)]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{type}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="flight-depart"
-                    className="text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold flex items-center gap-1.5"
-                  >
-                    <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
-                    <span>Departure Date</span>
-                  </label>
-                  <input
-                    id="flight-depart"
-                    name="departDate"
-                    type="date"
-                    value={flightForm.departDate}
-                    onChange={(e) => setFlightForm({ ...flightForm, departDate: e.target.value })}
-                    className="travel-input w-full px-4 py-2.5"
-                  />
-                </div>
+              {flightForm.tripType === 'Multi-City' ? (
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs uppercase tracking-wider text-[var(--ink)] font-semibold">
+                      City Pairs
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      {legs.length} of 5 flights
+                    </span>
+                  </div>
 
-                <div>
-                  <label
-                    htmlFor="flight-return"
-                    className="text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold flex items-center gap-1.5"
-                  >
-                    <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
-                    <span>Return Date {flightForm.tripType === 'One Way' && '(Optional)'}</span>
-                  </label>
-                  <input
-                    id="flight-return"
-                    name="returnDate"
-                    type="date"
-                    disabled={flightForm.tripType === 'One Way'}
-                    value={flightForm.returnDate}
-                    onChange={(e) => setFlightForm({ ...flightForm, returnDate: e.target.value })}
-                    className="travel-input w-full px-4 py-2.5 disabled:opacity-45"
-                  />
+                  <div className="space-y-3">
+                    {legs.map((leg, idx) => {
+                      const prevDate = idx > 0 ? legs[idx - 1]?.departDate : '';
+                      const isLinked = idx > 0 && leg.from && leg.from === legs[idx - 1]?.to;
+                      return (
+                        <div
+                          key={leg.id || idx}
+                          className="p-3.5 sm:p-4 rounded-2xl bg-[var(--mist)] border border-[var(--sky-200)] space-y-2.5 transition-all"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--ocean-700)] inline-flex items-center gap-1.5">
+                                <Plane className="w-3.5 h-3.5 text-[var(--ocean-500)]" aria-hidden="true" />
+                                <span>Flight {idx + 1}</span>
+                              </span>
+                              {isLinked && (
+                                <span className="text-[11px] font-medium text-[var(--lagoon)]">
+                                  • Connected from Flight {idx}
+                                </span>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={legs.length <= 2}
+                              onClick={() => handleRemoveLeg(idx)}
+                              aria-label={`Remove Flight ${idx + 1}`}
+                              title={legs.length <= 2 ? 'Minimum 2 flights required for Multi-City' : `Remove Flight ${idx + 1}`}
+                              className="w-9 h-9 rounded-lg border border-[var(--sky-200)] bg-white text-[var(--muted)] hover:text-[var(--coral)] hover:border-[var(--coral)] disabled:opacity-35 disabled:hover:text-[var(--muted)] disabled:hover:border-[var(--sky-200)] disabled:cursor-not-allowed inline-flex items-center justify-center transition-colors shrink-0"
+                            >
+                              <X className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-2 items-center">
+                            <AirportAutocompleteInput
+                              id={`multi-from-${idx}`}
+                              name={`multiFrom-${idx}`}
+                              ariaLabel={`Flight ${idx + 1} Origin City or Airport`}
+                              placeholder="Origin City / Airport"
+                              value={leg.from}
+                              onChange={(val) => handleLegFieldChange(idx, 'from', val)}
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => handleSwapLeg(idx)}
+                              aria-label={`Swap Flight ${idx + 1} origin and destination`}
+                              title="Swap Origin & Destination"
+                              className="min-h-[40px] md:min-h-[44px] w-full md:w-10 rounded-[10px] border border-[var(--sky-200)] bg-white hover:bg-[var(--sky-100)] hover:border-[var(--ocean-500)] text-[var(--ocean-700)] inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
+                            >
+                              <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+                              <span className="text-[11px] font-semibold md:hidden">Swap Origin &amp; Destination</span>
+                            </button>
+
+                            <AirportAutocompleteInput
+                              id={`multi-to-${idx}`}
+                              name={`multiTo-${idx}`}
+                              ariaLabel={`Flight ${idx + 1} Arrival City or Airport`}
+                              placeholder="Arrival City / Airport"
+                              value={leg.to}
+                              onChange={(val) => handleLegFieldChange(idx, 'to', val)}
+                            />
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-0.5">
+                            <label
+                              htmlFor={`multi-date-${idx}`}
+                              className="text-[11px] uppercase tracking-wider text-[var(--muted)] font-semibold inline-flex items-center gap-1.5 shrink-0"
+                            >
+                              <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)]" aria-hidden="true" />
+                              <span>Departure Date</span>
+                            </label>
+                            <input
+                              id={`multi-date-${idx}`}
+                              name={`multiDate-${idx}`}
+                              type="date"
+                              min={prevDate || undefined}
+                              value={leg.departDate}
+                              onChange={(e) => handleLegFieldChange(idx, 'departDate', e.target.value)}
+                              className="travel-input w-full sm:w-56 px-3.5 py-2 text-xs sm:text-sm min-h-[44px] bg-white"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      disabled={legs.length >= 5}
+                      onClick={handleAddLeg}
+                      className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[var(--ocean-700)] hover:bg-[var(--ocean-500)] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+                    >
+                      <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{legs.length >= 5 ? 'Maximum 5 Flights Added' : 'Add Another Flight'}</span>
+                      <span className="bg-white/15 text-white/95 px-2 py-0.5 rounded-md text-[11px] font-medium">
+                        Up to 5 flights
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleResetLegs}
+                      className="btn-outline-ocean min-h-[44px] px-4 py-2.5 text-xs sm:text-sm"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Reset All Legs</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
+                    <div>
+                      <label
+                        htmlFor="flight-from"
+                        className="block text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold"
+                      >
+                        Origin Airport
+                      </label>
+                      <AirportAutocompleteInput
+                        id="flight-from"
+                        name="from"
+                        ariaLabel="Origin Airport"
+                        placeholder="e.g., (CMB) Colombo, Sri Lanka"
+                        value={flightForm.from}
+                        onChange={(val) => setFlightForm({ ...flightForm, from: val })}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSwapStandard}
+                      aria-label="Swap Origin and Destination"
+                      title="Swap Origin & Destination"
+                      className="min-h-[44px] w-full md:w-11 rounded-[10px] border border-[var(--sky-200)] bg-[var(--mist)] hover:bg-[var(--sky-100)] hover:border-[var(--ocean-500)] text-[var(--ocean-700)] inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
+                    >
+                      <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+                      <span className="text-xs font-semibold md:hidden">Swap Origin &amp; Destination</span>
+                    </button>
+
+                    <div>
+                      <label
+                        htmlFor="flight-to"
+                        className="block text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold"
+                      >
+                        Destination (City / Country)
+                      </label>
+                      <AirportAutocompleteInput
+                        id="flight-to"
+                        name="to"
+                        ariaLabel="Destination City or Country"
+                        placeholder="e.g., London, Toronto, Tokyo, Bangkok..."
+                        value={flightForm.to}
+                        onChange={(val) => setFlightForm({ ...flightForm, to: val })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="flight-depart"
+                        className="text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold flex items-center gap-1.5"
+                      >
+                        <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
+                        <span>Departure Date</span>
+                      </label>
+                      <input
+                        id="flight-depart"
+                        name="departDate"
+                        type="date"
+                        value={flightForm.departDate}
+                        onChange={(e) => setFlightForm({ ...flightForm, departDate: e.target.value })}
+                        className="travel-input w-full px-4 py-2.5 min-h-[44px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="flight-return"
+                        className="text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold flex items-center gap-1.5"
+                      >
+                        <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
+                        <span>Return Date {flightForm.tripType === 'One Way' && '(Optional)'}</span>
+                      </label>
+                      <input
+                        id="flight-return"
+                        name="returnDate"
+                        type="date"
+                        min={flightForm.departDate || undefined}
+                        disabled={flightForm.tripType === 'One Way'}
+                        value={flightForm.returnDate}
+                        onChange={(e) => setFlightForm({ ...flightForm, returnDate: e.target.value })}
+                        className="travel-input w-full px-4 py-2.5 min-h-[44px] disabled:opacity-45"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
 
               <PaxSelector
                 title="Flight Passengers (Pax Selection)"
@@ -578,7 +984,7 @@ export const AirTicketsPage = ({
                     name="cabin"
                     value={flightForm.cabin}
                     onChange={(e) => setFlightForm({ ...flightForm, cabin: e.target.value })}
-                    className="travel-select w-full px-4 py-2.5"
+                    className="travel-select w-full px-4 py-2.5 min-h-[44px]"
                   >
                     <option value="Economy Class">Economy Class</option>
                     <option value="Premium Economy">Premium Economy</option>
@@ -599,7 +1005,7 @@ export const AirTicketsPage = ({
                     name="preferredAirline"
                     value={flightForm.preferredAirline}
                     onChange={(e) => setFlightForm({ ...flightForm, preferredAirline: e.target.value })}
-                    className="travel-select w-full px-4 py-2.5"
+                    className="travel-select w-full px-4 py-2.5 min-h-[44px]"
                   >
                     <option value="Any Best Fare Airline">Any Best Fare</option>
                     <option value="SriLankan Airlines">SriLankan Airlines</option>
@@ -612,6 +1018,37 @@ export const AirTicketsPage = ({
                     <option value="IndiGo / Air India">IndiGo / Air India</option>
                   </select>
                 </div>
+              </div>
+
+              {/* Fare Options: Student Fare & Flexible Dates */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-5 pt-1">
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(flightForm.studentFare)}
+                    onChange={(e) => setFlightForm({ ...flightForm, studentFare: e.target.checked })}
+                    className="w-4 h-4 rounded border-[var(--sky-200)] accent-[var(--ocean-700)] cursor-pointer shrink-0"
+                  />
+                  <span className="text-xs sm:text-sm font-semibold text-[var(--ink)] inline-flex items-center gap-1.5 flex-wrap">
+                    <span>Student Fare</span>
+                    <Info className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
+                    <span className="text-[11px] font-normal text-[var(--muted)] bg-[var(--sky-100)] px-2 py-0.5 rounded-md">
+                      Special student baggage &amp; discount
+                    </span>
+                  </span>
+                </label>
+
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(flightForm.flexibleDates)}
+                    onChange={(e) => setFlightForm({ ...flightForm, flexibleDates: e.target.checked })}
+                    className="w-4 h-4 rounded border-[var(--sky-200)] accent-[var(--ocean-700)] cursor-pointer shrink-0"
+                  />
+                  <span className="text-xs sm:text-sm font-semibold text-[var(--ink)]">
+                    Flexible Dates (&plusmn;3 days)
+                  </span>
+                </label>
               </div>
 
               <div>
@@ -763,7 +1200,8 @@ export const AirTicketsPage = ({
       </div>
     </section>
   </div>
-);
+  );
+};
 
 export const ReviewsPage = ({
   reviewsList,

@@ -993,19 +993,25 @@ export default function App() {
     specialNote: ''
   });
 
-  // Air Ticket Page State (with Adults, Children, Infants)
+  // Air Ticket Page State (with Adults, Children, Infants & Multi-City Legs)
   const [flightForm, setFlightForm] = useState({
     tripType: 'Round Trip',
-    from: 'Colombo (CMB)',
-    to: 'London (LHR) / Bangkok (BKK)',
+    from: '(CMB) Bandaranaike Intl Arpt, Colombo, Sri Lanka',
+    to: '',
     departDate: '',
     returnDate: '',
+    legs: [
+      { id: 'leg-1', from: '(CMB) Bandaranaike Intl Arpt, Colombo, Sri Lanka', to: '', departDate: '' },
+      { id: 'leg-2', from: '', to: '', departDate: '' }
+    ],
     passengers: '2 Adults',
     adults: 2,
     children: 0,
     infants: 0,
     cabin: 'Economy Class',
     preferredAirline: 'Any Best Fare Airline',
+    studentFare: false,
+    flexibleDates: false,
     note: ''
   });
 
@@ -1147,17 +1153,39 @@ export default function App() {
   const sendFlightQuoteToWhatsApp = (e) => {
     e.preventDefault();
     const flightPaxSummary = `${totalFlightPax} Pax (${flightAdults} Adult${flightAdults > 1 ? 's' : ''}${flightChildren > 0 ? `, ${flightChildren} Child${flightChildren > 1 ? 'ren' : ''}` : ''}${flightInfants > 0 ? `, ${flightInfants} Infant${flightInfants > 1 ? 's' : ''}` : ''})`;
+
+    const extraFlags = [
+      flightForm.studentFare ? 'Student Fare (Special baggage & discount)' : null,
+      flightForm.flexibleDates ? 'Flexible Dates (±3 days)' : null,
+    ].filter(Boolean);
+
+    const routeDetails =
+      flightForm.tripType === 'Multi-City'
+        ? (flightForm.legs || [])
+            .map(
+              (leg, idx) =>
+                `• *Flight ${idx + 1}:* ${encodeURIComponent(leg.from || 'TBD')} ➔ ${encodeURIComponent(
+                  leg.to || 'TBD'
+                )} (${leg.departDate || 'Flexible Date'})`
+            )
+            .join('%0A')
+        : `• *From:* ${encodeURIComponent(flightForm.from || 'Colombo (CMB)')}%0A• *To:* ${encodeURIComponent(
+            flightForm.to || 'Any Destination'
+          )}%0A• *Departure:* ${flightForm.departDate || 'Flexible Dates'}${
+            flightForm.tripType === 'Round Trip'
+              ? `%0A• *Return:* ${flightForm.returnDate || 'Flexible / N/A'}`
+              : ''
+          }`;
+
+    const optionsLine = extraFlags.length > 0 ? `%0A• *Fare Options:* ${encodeURIComponent(extraFlags.join(', '))}` : '';
+
     const text = `Hello Yash Holidays Air Ticketing Desk! ✈️%0A%0APlease share the best airfare for:%0A• *Trip Type:* ${
       flightForm.tripType
-    }%0A• *From:* ${encodeURIComponent(flightForm.from)}%0A• *To:* ${encodeURIComponent(
-      flightForm.to
-    )}%0A• *Departure:* ${flightForm.departDate || 'Flexible Dates'}%0A• *Return:* ${
-      flightForm.returnDate || 'Flexible / N/A'
-    }%0A• *Passengers:* ${encodeURIComponent(flightPaxSummary)}%0A• *Cabin:* ${
+    }%0A${routeDetails}%0A• *Passengers:* ${encodeURIComponent(flightPaxSummary)}%0A• *Cabin:* ${
       flightForm.cabin
     }%0A• *Preferred Airline:* ${encodeURIComponent(
       flightForm.preferredAirline
-    )}%0A• *Special Note:* ${encodeURIComponent(flightForm.note || 'Lowest / Best Connection')}`;
+    )}${optionsLine}%0A• *Special Note:* ${encodeURIComponent(flightForm.note || 'Lowest / Best Connection')}`;
     window.open(`https://wa.me/94775841144?text=${text}`, '_blank');
   };
 
