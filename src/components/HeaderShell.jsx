@@ -41,13 +41,18 @@ export const HeaderShell = ({
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [mobileMenuOpen, setMobileMenuOpen]);
 
   const navItems = [
@@ -125,15 +130,15 @@ export const HeaderShell = ({
 
   return (
     <>
-      {/* Sticky Clean White Header */}
+      {/* Sticky Clean Editorial Header */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 bg-white border-b transition-shadow duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b transition-shadow duration-200 ${
           hasScrolled
             ? 'border-[var(--sky-200)] shadow-[0_1px_2px_rgba(20,50,74,0.06),0_12px_32px_rgba(20,50,74,0.10)]'
             : 'border-[var(--sky-100)] shadow-none'
         }`}
       >
-        <div className="w-full max-w-[1440px] mx-auto px-4 min-[1440px]:px-8 h-16 min-[1101px]:h-[72px] flex items-center justify-between gap-2 min-[1440px]:gap-4">
+        <div className="w-full max-w-[1440px] mx-auto px-4 min-[1280px]:px-6 min-[1440px]:px-8 h-16 min-[1101px]:h-[72px] flex items-center justify-between gap-3 min-[1440px]:gap-5">
           {/* Left: Clean Brand Logo (no heavy box) */}
           <button
             type="button"
@@ -147,10 +152,10 @@ export const HeaderShell = ({
             <YashLogo compact />
           </button>
 
-          {/* Desktop Navigation (>1100px): Single White Rounded Pill Bar with thin --sky-200 border */}
+          {/* Desktop Navigation (>1100px): Calm Integrated Editorial Links with Bottom Highlight */}
           <nav
             aria-label="Primary Navigation"
-            className="nav-desktop-only items-center gap-0.5 min-[1440px]:gap-1 bg-white border border-[var(--sky-200)] rounded-full p-1 shrink-0"
+            className="nav-desktop-only items-center gap-3.5 min-[1280px]:gap-5 min-[1440px]:gap-7 shrink-0"
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -160,24 +165,28 @@ export const HeaderShell = ({
                   type="button"
                   onClick={item.onClick}
                   aria-current={item.isActive ? 'page' : undefined}
-                  className={`px-2 py-1.5 min-[1320px]:px-2.5 min-[1440px]:px-3.5 min-[1440px]:py-2 rounded-full text-[11.5px] min-[1320px]:text-[12px] min-[1440px]:text-[13px] whitespace-nowrap inline-flex items-center gap-1 min-[1440px]:gap-1.5 transition-colors duration-200 ${
-                    item.isActive
-                      ? 'bg-[var(--sky-100)] text-[var(--ocean-500)] font-semibold'
-                      : 'text-[var(--ink)] font-medium hover:bg-[var(--sky-100)] hover:text-[var(--ocean-500)]'
-                  }`}
+                  className="nav-editorial-link text-[12px] min-[1280px]:text-[13px] min-[1440px]:text-[13.5px] tracking-[0.01em] group"
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 transition-colors duration-200 ${
+                      item.isActive
+                        ? 'text-[var(--ocean-500)]'
+                        : 'text-[var(--muted)] group-hover:text-[var(--ocean-500)]'
+                    }`}
+                    aria-hidden="true"
+                  />
                   <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Desktop Right Actions (>1100px): Phone number + ONE solid coral CTA */}
-          <div className="nav-desktop-only items-center gap-2.5 min-[1440px]:gap-4 shrink-0">
+          {/* Desktop Right Actions (>1100px): Hairline Divider + Hotline + ONE Coral CTA */}
+          <div className="nav-desktop-only items-center gap-3 min-[1440px]:gap-4 shrink-0">
+            <span className="h-5 w-px bg-[var(--sky-200)]" aria-hidden="true" />
             <a
               href="tel:0112312093"
-              className="inline-flex items-center gap-1.5 text-[12px] min-[1320px]:text-[13px] min-[1440px]:text-sm font-semibold text-[var(--ink)] hover:text-[var(--ocean-500)] whitespace-nowrap transition-colors px-1.5 py-1.5 rounded-lg"
+              className="inline-flex items-center gap-1.5 text-[12px] min-[1280px]:text-[13px] min-[1440px]:text-sm font-semibold text-[var(--ink)] hover:text-[var(--ocean-500)] whitespace-nowrap transition-colors px-1.5 py-1.5 rounded-lg"
               title={`Hotline: ${hotlinePhone}`}
             >
               <Phone className="w-4 h-4 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />

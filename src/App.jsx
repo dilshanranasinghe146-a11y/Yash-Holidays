@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import malaysiaReview1 from './assets/reviews/malaysia-genting-temple.jpg';
 import malaysiaReview2 from './assets/reviews/malaysia-batu-caves.jpg';
 import malaysiaReview3 from './assets/reviews/malaysia-sunway-lagoon.jpg';
@@ -17,15 +17,15 @@ import {
 } from 'lucide-react';
 import { HeaderShell } from './components/HeaderShell';
 import { HomeSections } from './components/HomeSections';
-import {
-  VisaServicesPage,
-  AirTicketsPage,
-  ReviewsPage,
-  AboutUsPage,
-  ContactUsPage
-} from './components/DedicatedPages';
 import { ContactSection, SiteFooter } from './components/ContactAndFooter';
-import { SiteModals } from './components/SiteModals';
+
+const loadDedicatedPages = () => import('./components/DedicatedPages');
+const VisaServicesPage = React.lazy(() => loadDedicatedPages().then((m) => ({ default: m.VisaServicesPage })));
+const AirTicketsPage = React.lazy(() => loadDedicatedPages().then((m) => ({ default: m.AirTicketsPage })));
+const ReviewsPage = React.lazy(() => loadDedicatedPages().then((m) => ({ default: m.ReviewsPage })));
+const AboutUsPage = React.lazy(() => loadDedicatedPages().then((m) => ({ default: m.AboutUsPage })));
+const ContactUsPage = React.lazy(() => loadDedicatedPages().then((m) => ({ default: m.ContactUsPage })));
+const SiteModals = React.lazy(() => import('./components/SiteModals').then((m) => ({ default: m.SiteModals })));
 
 const GOOGLE_REVIEWS_URL = "https://maps.app.goo.gl/m1iJbk6p6WLAQQY4A";
 const GOOGLE_MAPS_LOCATION_URL = "https://maps.app.goo.gl/m1iJbk6p6WLAQQY4A";
@@ -79,7 +79,7 @@ const DESTINATION_STAGES = {
       {
         days: 'Days 3–4',
         place: 'Bangkok',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/0005574_-_Wat_Phra_Kaew_006.jpg/1280px-0005574_-_Wat_Phra_Kaew_006.jpg',
+        img1: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=600&q=80'
       },
       {
@@ -99,20 +99,20 @@ const DESTINATION_STAGES = {
       {
         days: 'Days 1–2',
         place: 'Kuala Lumpur',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Dataran_Merdeka_2.jpg/1280px-Dataran_Merdeka_2.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/The_Twins_SE_Asia_2019_%2849171985716%29.jpg/1280px-The_Twins_SE_Asia_2019_%2849171985716%29.jpg'
+        img1: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
         place: 'Genting Highlands',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Genting_SkyWorlds_Theme_Park.jpg/1280px-Genting_SkyWorlds_Theme_Park.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Genting-Highlands_Malaysia_Chin-Swee-Caves-Temple-02.jpg/1280px-Genting-Highlands_Malaysia_Chin-Swee-Caves-Temple-02.jpg'
+        img1: 'https://images.unsplash.com/photo-1605647540924-852290f6b0d5?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Day 5',
         place: 'Putrajaya & Merdeka Square',
         img1: 'https://images.unsplash.com/photo-1508062878650-88b52897f298?auto=format&fit=crop&w=600&q=80',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Masjid_Putra%2C_Putrajaya%2C_Malaysia.jpg/1280px-Masjid_Putra%2C_Putrajaya%2C_Malaysia.jpg'
+        img2: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=600&q=80'
       }
     ]
   },
@@ -126,19 +126,19 @@ const DESTINATION_STAGES = {
         days: 'Days 1–2',
         place: 'Marina Bay',
         img1: 'https://images.unsplash.com/photo-1506351421178-63b52a2d2562?auto=format&fit=crop&w=600&q=80',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Singapore_Skyline_2019-10.jpg/1280px-Singapore_Skyline_2019-10.jpg'
+        img2: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Day 3',
         place: 'Universal Studios',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Universal_Studios_Singapore_globe_%28125026%29.jpg/1280px-Universal_Studios_Singapore_globe_%28125026%29.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/1_sentosa_aerial_2016.jpg/1280px-1_sentosa_aerial_2016.jpg'
+        img1: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 4–5',
         place: 'Sentosa & Changi',
         img1: 'https://images.unsplash.com/photo-1508964942454-1a56651d54ac?auto=format&fit=crop&w=600&q=80',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/At_Jewel_Changi%2C_Singapore_2023_44.jpg/1280px-At_Jewel_Changi%2C_Singapore_2023_44.jpg'
+        img2: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=600&q=80'
       }
     ]
   },
@@ -151,20 +151,20 @@ const DESTINATION_STAGES = {
       {
         days: 'Days 1–3',
         place: 'Kuala Lumpur',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/The_Twins_SE_Asia_2019_%2849171985716%29.jpg/1280px-The_Twins_SE_Asia_2019_%2849171985716%29.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Batu_Caves_stairs_2022-05.jpg/1280px-Batu_Caves_stairs_2022-05.jpg'
+        img1: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 4–5',
         place: 'Genting to Singapore',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Genting-Highlands_Malaysia_Chin-Swee-Caves-Temple-02.jpg/1280px-Genting-Highlands_Malaysia_Chin-Swee-Caves-Temple-02.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Marina_Bay_Sands_%28I%29.jpg/1280px-Marina_Bay_Sands_%28I%29.jpg'
+        img1: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 6–7',
         place: 'Universal & Departure',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Universal_Studios_Singapore_globe_%28125026%29.jpg/1280px-Universal_Studios_Singapore_globe_%28125026%29.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/At_Jewel_Changi%2C_Singapore_2023_44.jpg/1280px-At_Jewel_Changi%2C_Singapore_2023_44.jpg'
+        img1: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=600&q=80'
       }
     ]
   },
@@ -177,13 +177,13 @@ const DESTINATION_STAGES = {
       {
         days: 'Days 1–2',
         place: 'Hanoi & Ninh Binh',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Thap_Rua.jpg/1280px-Thap_Rua.jpg',
+        img1: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
         place: 'Ha Long Bay Cruise',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ha_Long_Bay_in_2019.jpg/1280px-Ha_Long_Bay_in_2019.jpg',
+        img1: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1531737212413-667205e1cda7?auto=format&fit=crop&w=600&q=80'
       },
       {
@@ -229,14 +229,14 @@ const DESTINATION_STAGES = {
       {
         days: 'Days 1–2',
         place: 'Delhi',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Delhi_fort.jpg/1280px-Delhi_fort.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/India_Gate_front.jpg/1280px-India_Gate_front.jpg'
+        img1: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
         place: 'Agra',
         img1: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=600&q=80',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Agra_03-2016_16_Agra_Fort.jpg/1280px-Agra_03-2016_16_Agra_Fort.jpg'
+        img2: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 5–6',
@@ -255,19 +255,19 @@ const DESTINATION_STAGES = {
       {
         days: 'Days 1–2',
         place: 'Baku & Flame Towers',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Flmtwrs.jpg/1280px-Flmtwrs.jpg',
-        img2: 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d3/Heydar_Aliyev_Cultural_Center.jpg/1280px-Heydar_Aliyev_Cultural_Center.jpg'
+        img1: 'https://images.unsplash.com/photo-1596306499300-0b7b1689b9f6?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
         place: 'Old City & Gabala Lake',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Palace_of_Shirvanshahs_common.JPG/1280px-Palace_of_Shirvanshahs_common.JPG',
-        img2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Q%C9%99b%C9%99l%C9%99_%C5%9F%C9%99h%C9%99rinin_Tufanda%C4%9Fdan_g%C3%B6r%C3%BCn%C3%BC%C5%9F%C3%BC.jpg/1280px-Q%C9%99b%C9%99l%C9%99_%C5%9F%C9%99h%C9%99rinin_Tufanda%C4%9Fdan_g%C3%B6r%C3%BCn%C3%BC%C5%9F%C3%BC.jpg'
+        img1: 'https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Day 5',
         place: 'Shahdag Mountain Resort',
-        img1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Shahdag01.jpg/1280px-Shahdag01.jpg',
+        img1: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80'
       }
     ]
@@ -1249,6 +1249,19 @@ export default function App() {
   const [ownerPasswordInput, setOwnerPasswordInput] = useState('');
   const [ownerPasswordError, setOwnerPasswordError] = useState('');
 
+  // Pre-warm lazy-loaded dedicated pages during browser idle time for instant tab transitions
+  useEffect(() => {
+    const prefetch = () => {
+      loadDedicatedPages();
+    };
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(prefetch, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Automatically activate Host Mode if URL contains ?owner=true or ?admin=true
   useEffect(() => {
     try {
@@ -1489,6 +1502,16 @@ export default function App() {
       />
 
       <main>
+        <Suspense
+          fallback={
+            <div className="min-h-[60vh] flex items-center justify-center pt-24 bg-[var(--mist)]">
+              <div className="inline-flex items-center gap-2.5 text-sm font-semibold text-[var(--ocean-700)]">
+                <Plane className="w-5 h-5 text-[var(--ocean-500)] animate-pulse" aria-hidden="true" />
+                <span>Loading page...</span>
+              </div>
+            </div>
+          }
+        >
         {activeTab === 'visa' && (
           <VisaServicesPage
             visaCountries={VISA_COUNTRIES}
@@ -1597,6 +1620,7 @@ export default function App() {
             googleReviewsUrl={GOOGLE_REVIEWS_URL}
           />
         )}
+        </Suspense>
       </main>
 
       <SiteFooter
@@ -1610,6 +1634,7 @@ export default function App() {
         setIsOwnerLoginModalOpen={setIsOwnerLoginModalOpen}
       />
 
+      <Suspense fallback={null}>
       <SiteModals
         isReviewModalOpen={isReviewModalOpen}
         setIsReviewModalOpen={setIsReviewModalOpen}
@@ -1628,6 +1653,7 @@ export default function App() {
         ownerPasswordError={ownerPasswordError}
         setOwnerPasswordError={setOwnerPasswordError}
       />
+      </Suspense>
     </div>
   );
 }

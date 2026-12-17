@@ -309,7 +309,7 @@ export const ContactSection = ({
                 src="https://www.google.com/maps?q=276a/2E+Dehiwala+Rd,+Boralesgamuwa,+Sri+Lanka&output=embed"
                 className="w-full h-full border-0 min-h-[300px]"
                 allowFullScreen=""
-                loading="eager"
+                loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
               <div className="absolute bottom-3 left-3 right-3 sm:right-auto bg-white px-4 py-2.5 rounded-xl border border-[var(--sky-200)] shadow-card flex items-center justify-between gap-3">

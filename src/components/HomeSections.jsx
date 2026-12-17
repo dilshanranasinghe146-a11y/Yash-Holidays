@@ -94,7 +94,9 @@ export const HomeSections = ({
   setActiveNavSection,
   googleReviewsUrl,
 }) => {
-  const [quickDest, setQuickDest] = useState(activeDest?.country || 'Bali');
+  const toQuickDestValue = (dest) =>
+    dest?.id === 'bali' ? 'Bali' : dest?.country || 'Bali';
+  const [quickDest, setQuickDest] = useState(() => toQuickDestValue(activeDest));
   const [quickDate, setQuickDate] = useState('');
   const [prevHeroBg, setPrevHeroBg] = useState(activeDest?.heroBg || '');
   const currentHeroRef = useRef(activeDest?.heroBg || '');
@@ -104,26 +106,40 @@ export const HomeSections = ({
   const corridorTabRefs = useRef({});
   const hasMountedDestRef = useRef(false);
 
-  // Preload destination photography once after mount so country switches are instant with zero lag
+  // Keep quick enquiry destination synchronized with selected hero destination
   useEffect(() => {
-    const timer = setTimeout(() => {
-      destinations.forEach((d) => {
-        if (d?.heroBg) {
+    setQuickDest(toQuickDestValue(activeDest));
+  }, [activeDest?.id, activeDest?.country]);
+
+  // Gently preload destination hero photography during idle time so country switches stay instant without choking initial load
+  useEffect(() => {
+    let cancelled = false;
+    const preloadHeroes = () => {
+      if (cancelled) return;
+      const targetWidth = window.innerWidth < 768 ? 900 : 1400;
+      destinations.forEach((d, idx) => {
+        if (d?.id === activeDest?.id || !d?.heroBg) return;
+        setTimeout(() => {
+          if (cancelled) return;
           const heroImg = new Image();
           heroImg.referrerPolicy = 'no-referrer';
-          heroImg.src = d.heroBg;
-        }
-        d?.highlights?.slice(0, 3).forEach((h) => {
-          if (h?.img) {
-            const thumb = new Image();
-            thumb.referrerPolicy = 'no-referrer';
-            thumb.src = withUnsplashWidth(h.img, 600);
-          }
-        });
+          heroImg.src = withUnsplashWidth(d.heroBg, targetWidth);
+        }, idx * 140);
       });
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [destinations]);
+    };
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(preloadHeroes, { timeout: 2000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+    const timer = setTimeout(preloadHeroes, 1000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [destinations, activeDest?.id]);
 
   useEffect(() => {
     const nextBg = activeDest?.heroBg;
@@ -185,7 +201,9 @@ export const HomeSections = ({
         <div className="absolute inset-0 z-0 overflow-hidden bg-[var(--sky-100)]">
           {prevHeroBg && (
             <img
-              src={prevHeroBg}
+              src={withUnsplashWidth(prevHeroBg, 1400)}
+              srcSet={`${withUnsplashWidth(prevHeroBg, 900)} 900w, ${withUnsplashWidth(prevHeroBg, 1600)} 1600w`}
+              sizes="100vw"
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
@@ -195,9 +213,12 @@ export const HomeSections = ({
           )}
           <img
             key={activeDest.id}
-            src={activeDest.heroBg}
+            src={withUnsplashWidth(activeDest.heroBg, 1400)}
+            srcSet={`${withUnsplashWidth(activeDest.heroBg, 900)} 900w, ${withUnsplashWidth(activeDest.heroBg, 1600)} 1600w`}
+            sizes="100vw"
             alt={`${activeDest.country} scenic travel view`}
             fetchpriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center hero-photo-zoom"
             style={{ filter: 'saturate(1.18) contrast(1.06)' }}
@@ -1504,6 +1525,7 @@ export const HomeSections = ({
                 <input
                   id="custom-arrival-date"
                   type="date"
+                  min={customConfig.departureDate || undefined}
                   value={customConfig.arrivalDate}
                   onChange={(e) => setCustomConfig({ ...customConfig, arrivalDate: e.target.value })}
                   className="travel-input w-full px-4 py-2.5"

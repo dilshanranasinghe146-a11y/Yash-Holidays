@@ -51,21 +51,23 @@ export const VisaServicesPage = ({
   isTransitioning = false,
 }) => {
   const [isVisaFading, setIsVisaFading] = React.useState(false);
+  const fadeTimerRef = React.useRef(null);
 
   const handleSelectCountry = (id) => {
     if (id === selectedVisaId) return;
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
     setIsVisaFading(true);
-    setTimeout(() => {
+    fadeTimerRef.current = setTimeout(() => {
       setSelectedVisaId(id);
       setIsVisaFading(false);
     }, 150);
   };
 
   React.useEffect(() => {
-    setIsVisaFading(true);
-    const t = setTimeout(() => setIsVisaFading(false), 50);
-    return () => clearTimeout(t);
-  }, [selectedVisaId]);
+    return () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
 
   /* ── WhatsApp link helper for Canada / USA ── */
   const buildContactUsLink = (country, visaType) => {
