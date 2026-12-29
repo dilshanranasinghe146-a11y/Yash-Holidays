@@ -327,7 +327,7 @@ export const HeaderShell = ({
                 <span>Call {hotlinePhone}</span>
               </a>
               <a
-                href="https://wa.me/94775841144"
+                href="https://api.whatsapp.com/send?phone=94775841144"
                 target="_blank"
                 rel="noreferrer"
                 className="btn-coral w-full min-h-[48px] text-sm"

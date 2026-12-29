@@ -74,7 +74,7 @@ export const VisaServicesPage = ({
     const msg = encodeURIComponent(
       `Hi, I'd like to know the current processing time for a ${country} ${visaType}.`
     );
-    return `https://wa.me/94775841144?text=${msg}`;
+    return `https://api.whatsapp.com/send?phone=94775841144&text=${msg}`;
   };
 
   return (
@@ -1183,7 +1183,7 @@ export const AirTicketsPage = ({
                   <td className="py-4 px-5 text-[var(--muted)]">{row.baggage}</td>
                   <td className="py-4 px-5 text-right whitespace-nowrap">
                     <a
-                      href={`https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20Please%20share%20the%20lowest%20air%20ticket%20fare%20from%20Colombo%20(CMB)%20to%20${encodeURIComponent(
+                      href={`https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20Please%20share%20the%20lowest%20air%20ticket%20fare%20from%20Colombo%20(CMB)%20to%20${encodeURIComponent(
                         row.destination
                       )}.`}
                       target="_blank"
@@ -1345,7 +1345,7 @@ export const ReviewsPage = ({
             <span>View Boralesgamuwa Office on Maps</span>
           </a>
           <a
-            href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20would%20like%20to%20send%20a%20customer%20review%20feedback%20for%20my%20recent%20trip."
+            href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20I%20would%20like%20to%20send%20a%20customer%20review%20feedback%20for%20my%20recent%20trip."
             target="_blank"
             rel="noreferrer"
             className="btn-coral px-5 py-2.5 text-xs"
@@ -1417,7 +1417,7 @@ export const ReviewsPage = ({
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20saw%20the%20Singapore%20family%20photos%20(Universal%20Studios,%20Merlion,%20Gardens%20by%20the%20Bay,%20Jewel%20Changi)%20and%20would%20like%20a%20similar%20Singapore%20package%20quote!"
+                  href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20I%20saw%20the%20Singapore%20family%20photos%20(Universal%20Studios,%20Merlion,%20Gardens%20by%20the%20Bay,%20Jewel%20Changi)%20and%20would%20like%20a%20similar%20Singapore%20package%20quote!"
                   target="_blank"
                   rel="noreferrer"
                   className="btn-coral px-5 py-2.5 text-xs uppercase tracking-wider"
@@ -1426,7 +1426,7 @@ export const ReviewsPage = ({
                   <span>Book Similar Singapore Tour</span>
                 </a>
                 <a
-                  href="https://wa.me/94775841144?text=Hello%20Mr.%20Dhananjaya%20and%20Mr.%20Kasun!%20I%20would%20like%20assistance%20with%20Singapore%20family%20holiday%20packages%20and%20flight%20tickets."
+                  href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Mr.%20Dhananjaya%20and%20Mr.%20Kasun!%20I%20would%20like%20assistance%20with%20Singapore%20family%20holiday%20packages%20and%20flight%20tickets."
                   target="_blank"
                   rel="noreferrer"
                   className="btn-outline-ocean px-5 py-2.5 text-xs uppercase tracking-wider"
@@ -1521,7 +1521,7 @@ export const ReviewsPage = ({
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20saw%20Nithya%20and%20Prabashani's%20Malaysia%20photos%20(Genting,%20Batu%20Caves,%20Petronas,%20Sunway%20Lagoon)%20and%20would%20like%20a%20similar%20package%20quote!"
+                  href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20I%20saw%20Nithya%20and%20Prabashani's%20Malaysia%20photos%20(Genting,%20Batu%20Caves,%20Petronas,%20Sunway%20Lagoon)%20and%20would%20like%20a%20similar%20package%20quote!"
                   target="_blank"
                   rel="noreferrer"
                   className="btn-coral px-5 py-2.5 text-xs uppercase tracking-wider"
@@ -2020,6 +2020,7 @@ export const ContactUsPage = ({
   setFormSubmitted,
   handleFormSubmit,
   sendLeadToWhatsApp,
+  onOpenLiveChat,
   googleMapsUrl,
   googleReviewsUrl,
 }) => (
@@ -2050,7 +2051,7 @@ export const ContactUsPage = ({
             <span>Call 011 231 2093</span>
           </a>
           <a
-            href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20would%20like%20to%20speak%20with%20a%20travel%20specialist."
+            href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20I%20would%20like%20to%20speak%20with%20a%20travel%20specialist."
             target="_blank"
             rel="noreferrer"
             className="btn-outline-ocean bg-white px-4 py-2.5 inline-flex items-center gap-2"
@@ -2076,6 +2077,7 @@ export const ContactUsPage = ({
       setFormSubmitted={setFormSubmitted}
       handleFormSubmit={handleFormSubmit}
       sendLeadToWhatsApp={sendLeadToWhatsApp}
+      onOpenLiveChat={onOpenLiveChat}
       googleMapsUrl={googleMapsUrl}
       googleReviewsUrl={googleReviewsUrl}
     />

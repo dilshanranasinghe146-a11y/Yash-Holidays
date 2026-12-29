@@ -19,6 +19,7 @@ export const ContactSection = ({
   setFormSubmitted,
   handleFormSubmit,
   sendLeadToWhatsApp,
+  onOpenLiveChat,
   googleMapsUrl,
   googleReviewsUrl,
 }) => (
@@ -41,24 +42,35 @@ export const ContactSection = ({
               </p>
 
               {formSubmitted ? (
-                <div className="p-6 rounded-2xl bg-[var(--mist)] border border-[var(--sky-200)] text-center space-y-4">
+                <div className="p-6 rounded-2xl bg-[var(--mist)] border border-[var(--sky-200)] text-center space-y-3.5">
                   <CheckCircle2 className="w-10 h-10 text-[#15803D] mx-auto" aria-hidden="true" />
-                  <h3 className="font-serif text-xl font-bold text-[var(--ink)]">Request Received!</h3>
+                  <h3 className="font-serif text-xl font-bold text-[var(--ink)]">Inquiry Prepared in Live Chat!</h3>
                   <p className="text-xs sm:text-sm text-[var(--muted)]">
-                    Thank you, {formData.name || 'Traveler'}. Our Yash Holidays team in Boralesgamuwa will contact you shortly.
+                    Thank you, {formData.name || 'Traveler'}. Your request is ready in our Live Chat box — or send directly via WhatsApp or Email below:
                   </p>
                   <button
                     type="button"
                     onClick={sendLeadToWhatsApp}
                     className="btn-coral w-full py-3 text-xs uppercase tracking-wider"
                   >
-                    <WhatsAppIcon className="w-4 h-4" />
-                    <span>Also Send Immediately via WhatsApp</span>
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>Send via WhatsApp (+94 77 584 1144)</span>
                   </button>
+                  <a
+                    href={`mailto:yashholidays.lk@gmail.com?subject=${encodeURIComponent(
+                      `Travel Inquiry from ${formData.name || 'Website Visitor'} (${formData.service})`
+                    )}&body=${encodeURIComponent(
+                      `Name: ${formData.name}\nPhone: ${formData.phone}\nService: ${formData.service}\nDestination: ${formData.destination}\nNote: ${formData.comment || 'Please call me back with details.'}`
+                    )}`}
+                    className="btn-outline-ocean bg-white w-full py-2.5 text-xs"
+                  >
+                    <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Send via Email (yashholidays.lk@gmail.com)</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setFormSubmitted(false)}
-                    className="text-xs text-[var(--ocean-700)] underline block mx-auto font-medium min-h-[44px]"
+                    className="text-xs text-[var(--ocean-700)] underline block mx-auto font-medium min-h-[40px]"
                   >
                     Submit another inquiry
                   </button>
@@ -145,15 +157,16 @@ export const ContactSection = ({
                         onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
                         className="travel-select w-full px-3 py-2.5 text-sm"
                       >
-                        <option value="Bali">Bali</option>
+                        <option value="Bali, Indonesia">Bali, Indonesia</option>
                         <option value="Thailand">Thailand</option>
                         <option value="Malaysia">Malaysia</option>
                         <option value="Singapore">Singapore</option>
+                        <option value="Singapore + Malaysia Combo">Singapore + Malaysia Combo</option>
                         <option value="Vietnam">Vietnam</option>
                         <option value="Maldives">Maldives</option>
                         <option value="India">India</option>
                         <option value="Azerbaijan">Azerbaijan</option>
-                        <option value="Other / Worldwide">Worldwide</option>
+                        <option value="Other / Worldwide">Worldwide / Visa / Tickets</option>
                       </select>
                     </div>
                   </div>
@@ -187,14 +200,24 @@ export const ContactSection = ({
 
             <div className="mt-6 pt-4 border-t border-[var(--sky-100)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
               <span className="font-semibold text-[var(--ink)]">Instant Hotline: 011 231 2093</span>
-              <a
-                href="https://wa.me/94775841144"
-                target="_blank"
-                rel="noreferrer"
-                className="link-underline text-xs min-h-[36px]"
-              >
-                Chat on WhatsApp →
-              </a>
+              {onOpenLiveChat ? (
+                <button
+                  type="button"
+                  onClick={onOpenLiveChat}
+                  className="link-underline text-xs min-h-[36px]"
+                >
+                  Open Live Chat →
+                </button>
+              ) : (
+                <a
+                  href="https://api.whatsapp.com/send?phone=94775841144"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline text-xs min-h-[36px]"
+                >
+                  Chat on WhatsApp →
+                </a>
+              )}
             </div>
           </div>
 
@@ -211,7 +234,7 @@ export const ContactSection = ({
                 <span className="text-[11px] text-[var(--sky-100)]">011 231 2093</span>
               </a>
               <a
-                href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20would%20like%20a%20travel%20quote."
+                href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20I%20would%20like%20a%20travel%20quote."
                 target="_blank"
                 rel="noreferrer"
                 className="flex flex-col items-center justify-center gap-1.5 p-4 min-h-[92px] rounded-2xl bg-[var(--coral)] hover:bg-[var(--coral-hover)] text-white shadow-sm transition-colors"
@@ -272,7 +295,7 @@ export const ContactSection = ({
                   <span>24/7 WhatsApp</span>
                 </div>
                 <a
-                  href="https://wa.me/94775841144"
+                  href="https://api.whatsapp.com/send?phone=94775841144"
                   target="_blank"
                   rel="noreferrer"
                   className="block text-xs sm:text-sm text-[var(--ink)] font-bold hover:text-[var(--ocean-500)]"
@@ -634,7 +657,7 @@ export const SiteFooter = ({
               <span>011 231 2093</span>
             </a>
             <a
-              href="https://wa.me/94775841144"
+              href="https://api.whatsapp.com/send?phone=94775841144"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-2 text-sm hover:text-[var(--sky-200)]"

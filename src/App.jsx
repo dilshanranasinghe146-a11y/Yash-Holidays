@@ -18,6 +18,7 @@ import {
 import { HeaderShell } from './components/HeaderShell';
 import { HomeSections } from './components/HomeSections';
 import { ContactSection, SiteFooter } from './components/ContactAndFooter';
+import { LiveChatWidget, buildWhatsAppUrl } from './components/LiveChatWidget';
 
 const loadDedicatedPages = () => import('./components/DedicatedPages');
 const VisaServicesPage = React.lazy(() => loadDedicatedPages().then((m) => ({ default: m.VisaServicesPage })));
@@ -39,53 +40,53 @@ const OFFICIAL_EMAIL = "yashholidays.lk@gmail.com";
 // --- EXACT 3-NODE ITINERARY STAGES MATCHING REFERENCE IMAGE ---
 const DESTINATION_STAGES = {
   bali: {
-    durationDays: '7',
+    durationDays: '6',
     countryShort: 'Bali',
     hubType: 'regions',
     highlightCities: 'Seminyak, Ubud, and Nusa Penida',
     stages: [
       {
         days: 'Days 1–2',
-        place: 'Seminyak & Kuta',
+        place: 'Seminyak & Uluwatu Sunset',
         img1: 'https://images.unsplash.com/photo-1559628233-eb1b1a45564b?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
-        place: 'Ubud & Kintamani',
+        place: 'Ubud Rainforest & Kintamani',
         img1: 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=600&q=80'
       },
       {
-        days: 'Days 5–7',
-        place: 'Nusa Penida',
+        days: 'Days 5–6',
+        place: 'Nusa Penida & Jimbaran Bay',
         img1: 'https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=600&q=80'
       }
     ]
   },
   thailand: {
-    durationDays: '6',
+    durationDays: '5',
     countryShort: 'Thailand',
-    hubType: 'cities',
-    highlightCities: 'Bangkok, Pattaya, and Coral Island',
+    hubType: 'highlights',
+    highlightCities: 'Pattaya, Coral Island, and Bangkok',
     stages: [
       {
         days: 'Days 1–2',
-        place: 'Pattaya',
-        img1: 'https://images.unsplash.com/photo-1519451241324-20b4ea2c4220?auto=format&fit=crop&w=600&q=80',
-        img2: 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=600&q=80'
+        place: 'Pattaya & Coral Island Speedboat',
+        img1: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=600&q=80',
+        img2: 'https://images.unsplash.com/photo-1519451241324-20b4ea2c4220?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
-        place: 'Bangkok',
+        place: 'Bangkok Temples & Dinner Cruise',
         img1: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=600&q=80'
       },
       {
-        days: 'Days 5–6',
-        place: 'Coral Island',
-        img1: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=600&q=80',
+        days: 'Day 5',
+        place: 'Pratunam Shopping & Return',
+        img1: 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1559314809-0d155014e29e?auto=format&fit=crop&w=600&q=80'
       }
     ]
@@ -195,26 +196,26 @@ const DESTINATION_STAGES = {
     ]
   },
   maldives: {
-    durationDays: '5',
+    durationDays: '4',
     countryShort: 'the Maldives',
-    hubType: 'atolls',
-    highlightCities: 'Male, Private Island Atolls, and Coral Reefs',
+    hubType: 'experiences',
+    highlightCities: 'Malé Atoll, Private Resort Lagoon, and Coral Reefs',
     stages: [
       {
-        days: 'Days 1–2',
-        place: 'Overwater Villa & Lagoon',
+        days: 'Day 1',
+        place: 'Direct Flight & Speedboat to Resort',
         img1: 'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1540202404-a2f29016b523?auto=format&fit=crop&w=600&q=80'
       },
       {
-        days: 'Days 3–4',
-        place: 'Coral Reefs & Safari',
+        days: 'Days 2–3',
+        place: 'Coral Reefs, Sandbank & Sunset Cruise',
         img1: 'https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80'
       },
       {
-        days: 'Day 5',
-        place: 'Island Relaxation & Sunset',
+        days: 'Day 4',
+        place: 'Oceanfront Breakfast & Return to CMB',
         img1: 'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80'
       }
@@ -223,50 +224,50 @@ const DESTINATION_STAGES = {
   india: {
     durationDays: '6',
     countryShort: 'India',
-    hubType: 'cities',
+    hubType: 'royal cities',
     highlightCities: 'Delhi, Agra, and Jaipur',
     stages: [
       {
         days: 'Days 1–2',
-        place: 'Delhi',
+        place: 'Old & New Delhi Heritage',
         img1: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
-        place: 'Agra',
+        place: 'Agra Sunrise Taj Mahal & Fort',
         img1: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 5–6',
-        place: 'Jaipur',
+        place: 'Jaipur Pink City & Amer Fort',
         img1: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=600&q=80'
       }
     ]
   },
   azerbaijan: {
-    durationDays: '5',
+    durationDays: '6',
     countryShort: 'Azerbaijan',
-    hubType: 'cities',
-    highlightCities: 'Baku, Gabala, and Shahdag',
+    hubType: 'regions',
+    highlightCities: 'Baku, Absheron & Gabala, and Shahdag',
     stages: [
       {
         days: 'Days 1–2',
-        place: 'Baku & Flame Towers',
+        place: 'Baku Flame Towers & Old City',
         img1: 'https://images.unsplash.com/photo-1596306499300-0b7b1689b9f6?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80'
       },
       {
         days: 'Days 3–4',
-        place: 'Old City & Gabala Lake',
+        place: 'Fire Temple & Gabala Nohur Lake',
         img1: 'https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=600&q=80'
       },
       {
-        days: 'Day 5',
-        place: 'Shahdag Mountain Resort',
+        days: 'Days 5–6',
+        place: 'Shahdag Mountain Cable Car & Baku',
         img1: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
         img2: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80'
       }
@@ -274,158 +275,254 @@ const DESTINATION_STAGES = {
   }
 };
 
-// --- RICH DESTINATION DATA FOR ALL 8 CORE MARKETS ---
+// --- RICH DESTINATION DATA FOR ALL 8 CORE MARKETS (VERIFIED SRI LANKA OUTBOUND MARKET RATES) ---
 const DESTINATIONS = [
   {
     id: 'bali',
     name: 'BALI',
     country: 'Bali, Indonesia',
-    tagline: 'Island of Gods, Tropical Sanctuaries & Cliffside Sunsets',
-    duration: '7 Days / 6 Nights',
-    priceFrom: 'LKR 195,000',
+    tagline: 'Island of Gods, Ubud Rainforests & Nusa Penida Cliffs',
+    duration: '6 Days / 5 Nights',
+    durationDays: 6,
+    priceFrom: 'LKR 245,000',
+    packageBasis: 'Per Person • Twin Share',
     flightRoute: 'Colombo (CMB) — Denpasar (DPS)',
+    airlines: 'Malaysia Airlines / AirAsia / Singapore Airlines',
+    hotelTier: '4★ Seminyak & Ubud Hotels (Daily Breakfast)',
+    visaInfo: 'Indonesia e-VOA Assistance Included',
     heroBg: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1920&q=80',
-    introText: "We've planned a simple and convenient 6-day itinerary for your escape to Bali. You'll experience three breathtaking regions: Ubud's lush rainforests, Nusa Penida's dramatic turquoise cliffs, and Seminyak's sunset beach clubs.",
+    introText: "Experience an all-inclusive 6 Days / 5 Nights Bali holiday departing Colombo. Stay across vibrant Seminyak and lush Ubud, explore Kintamani Volcano & Tegallalang Rice Terraces, cruise by speedboat to Nusa Penida's Kelingking Cliff, and enjoy a sunset seafood dinner on Jimbaran Bay.",
+    inclusions: [
+      'Return Economy Air Ticket (CMB–DPS–CMB) with Checked Baggage',
+      '5 Nights 4★ Accommodation in Seminyak & Ubud with Daily Breakfast',
+      'Full-Day Kintamani Volcano, Ubud Monkey Forest & Tegallalang Rice Terrace Tour',
+      'Nusa Penida West Island Speedboat Excursion (Kelingking Cliff, Angel’s Billabong & Lunch)',
+      'Uluwatu Cliff Temple Sunset, Tanah Lot & Candlelit Jimbaran Bay Seafood Dinner + Private AC Transfers'
+    ],
     highlights: [
-      { label: '3 regions in Bali', sub: 'Ubud • Penida • Seminyak', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=85' },
-      { label: '6 days', sub: 'Curated island pace', img: 'https://images.unsplash.com/photo-1532186651327-6ac23687d189?auto=format&fit=crop&w=800&q=85' },
-      { label: 'iconic temples & nature', sub: 'Lempuyang Gates of Heaven', img: 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=85' },
-      { label: 'island dining', sub: 'Jimbaran candlelit seafood dinner', img: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Kelingking T-Rex Cliff Penida', img: 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=800&q=85' }
+      { label: '3 regions in Bali', sub: 'Seminyak • Ubud • Nusa Penida', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=85' },
+      { label: '6 days / 5 nights', sub: 'Flights + 4★ Hotels + Tours', img: 'https://images.unsplash.com/photo-1532186651327-6ac23687d189?auto=format&fit=crop&w=800&q=85' },
+      { label: 'temples & rice terraces', sub: 'Ubud, Kintamani & Tanah Lot', img: 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=85' },
+      { label: 'sunset beach dining', sub: 'Jimbaran Bay candlelit seafood', img: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=85' },
+      { label: 'island speedboat tour', sub: 'Nusa Penida Kelingking Cliff', img: 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'thailand',
     name: 'THAILAND',
     country: 'Thailand',
-    tagline: 'Golden Temples, Coral Islands & Vibrant Night Markets',
+    tagline: 'Golden Temples, Coral Island Speedboats & Bangkok Shopping',
     duration: '5 Days / 4 Nights',
-    priceFrom: 'LKR 168,000',
-    flightRoute: 'Colombo (CMB) — Bangkok (BKK)',
+    durationDays: 5,
+    priceFrom: 'LKR 175,000',
+    packageBasis: 'Per Person • Twin Share',
+    flightRoute: 'Colombo (CMB) — Bangkok (BKK / DMK)',
+    airlines: 'SriLankan Airlines / Thai AirAsia / Thai Airways (Direct)',
+    hotelTier: '4★ Pattaya (2N) & Bangkok (2N) Hotels (Daily Breakfast)',
+    visaInfo: '60-Day Visa-Free Entry for Sri Lankans',
     heroBg: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1920&q=80',
-    introText: "We've planned a seamless 6-day holiday across Thailand's best highlights. You'll explore three unforgettable hubs: dazzling Bangkok, coastal Pattaya & Coral Island, or the turquoise limestone bays of Phuket & Krabi.",
+    introText: "Our bestselling 5 Days / 4 Nights Thailand package combines 2 nights in coastal Pattaya and 2 nights in central Bangkok — featuring Coral Island by speedboat with buffet lunch, the dazzling Alcazar Show, Bangkok's Golden & Marble Buddha temples, a Chao Phraya luxury dinner cruise, and Pratunam shopping.",
+    inclusions: [
+      'Return Direct Air Ticket (CMB–Bangkok–CMB) with Baggage Allowance',
+      '2 Nights Pattaya + 2 Nights Bangkok 3★/4★ Hotels with Daily Buffet Breakfast',
+      'Coral Island (Koh Larn) Speedboat Tour with Indian/International Buffet Lunch & Alcazar Show',
+      'Bangkok Golden Buddha & Marble Temple City Tour + Chao Phraya River Dinner Cruise',
+      'All Airport & Intercity Private AC Transfers (60-Day Visa-Free Entry for Sri Lankan Passports)'
+    ],
     highlights: [
-      { label: '3 cities in Thailand', sub: 'Bangkok • Pattaya • Phuket', img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=800&q=85' },
-      { label: '6 days', sub: 'Island & city combo', img: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=800&q=85' },
-      { label: 'private island tours', sub: 'Phi Phi Maya Bay speedboat', img: 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=800&q=85' },
-      { label: 'street food & cruises', sub: 'Chao Phraya dinner cruise & food', img: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Sanctuary of Truth Pattaya', img: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=800&q=85' }
+      { label: 'Bangkok & Pattaya', sub: '2N Pattaya • 2N Bangkok', img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=800&q=85' },
+      { label: '5 days / 4 nights', sub: 'Direct Flights + Visa-Free', img: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=800&q=85' },
+      { label: 'island speedboat tour', sub: 'Coral Island & Alcazar Show', img: 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=800&q=85' },
+      { label: 'river dinner cruise', sub: 'Chao Phraya buffet & live music', img: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=800&q=85' },
+      { label: 'temples & shopping', sub: 'Wat Arun, Pratunam & Iconsiam', img: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'malaysia',
     name: 'MALAYSIA',
     country: 'Malaysia',
-    tagline: 'Futuristic Twin Towers, Cool Highlands & Tropical Islands',
+    tagline: 'Petronas Twin Towers, Genting Cable Car & Sunway Lagoon',
     duration: '5 Days / 4 Nights',
-    priceFrom: 'LKR 159,000',
+    durationDays: 5,
+    priceFrom: 'LKR 169,000',
+    packageBasis: 'Per Person • Twin Share',
     flightRoute: 'Colombo (CMB) — Kuala Lumpur (KUL)',
+    airlines: 'Malaysia Airlines / AirAsia / SriLankan Airlines (Direct)',
+    hotelTier: '4★ Kuala Lumpur Bukit Bintang / KLCC Hotel',
+    visaInfo: 'Malaysia e-Visa & MDAC Support Included',
     heroBg: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1920&q=80',
-    introText: "We've organized an effortless 5-day Malaysian getaway. Experience the dazzling skyline of Kuala Lumpur, the misty mountain resorts of Genting Highlands, and the colorful heritage of Batu Caves & Putrajaya.",
+    introText: "Enjoy an action-packed 5 Days / 4 Nights Malaysian holiday departing direct from Colombo. Stay in central Kuala Lumpur, ride the Awana SkyWay Cable Car up to cool Genting Highlands, visit the iconic Batu Caves rainbow steps, and enjoy full-day thrills at Sunway Lagoon & Putrajaya.",
+    inclusions: [
+      'Return Direct Air Ticket (CMB–KUL–CMB) with Baggage Allowance',
+      '4 Nights Central Kuala Lumpur 3★/4★ Hotel Accommodation with Daily Breakfast',
+      'Full-Day Genting Highlands Excursion with 2-Way Awana SkyWay Cable Car & Batu Caves Stop',
+      'Kuala Lumpur City Tour (Petronas Twin Towers Photo Stop, King’s Palace, Merdeka Square)',
+      'Putrajaya Sightseeing / Sunway Lagoon Transfer + MDAC & Malaysia e-Visa Processing Support'
+    ],
     highlights: [
-      { label: '3 hubs in Malaysia', sub: 'KL • Genting • Sunway', img: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=85' },
-      { label: '5 days', sub: 'Family & couple favorite', img: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=800&q=85' },
-      { label: 'iconic landmarks', sub: 'Petronas Towers & KLCC Park', img: 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=800&q=85' },
-      { label: 'cable car & parks', sub: 'Awana SkyWay & Theme Park', img: 'https://images.unsplash.com/photo-1605647540924-852290f6b0d5?auto=format&fit=crop&w=800&q=85' },
-      { label: 'Batu Caves', sub: 'Murugan Temple & rainbow stairs', img: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=800&q=85' }
+      { label: '3 hubs in Malaysia', sub: 'KL • Genting • Sunway / Putrajaya', img: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=85' },
+      { label: '5 days / 4 nights', sub: 'Direct Flights + 4★ KL Stay', img: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=800&q=85' },
+      { label: 'iconic landmarks', sub: 'Petronas Twin Towers & KLCC', img: 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=800&q=85' },
+      { label: 'highland cable car', sub: 'Genting Awana SkyWay & Outlets', img: 'https://images.unsplash.com/photo-1605647540924-852290f6b0d5?auto=format&fit=crop&w=800&q=85' },
+      { label: 'Batu Caves heritage', sub: 'Lord Murugan & rainbow stairs', img: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'singapore',
     name: 'SINGAPORE',
     country: 'Singapore',
-    tagline: 'Supertree Wonders, World-Class Attractions & Marina Glamour',
+    tagline: 'Marina Bay Glamour, Gardens by the Bay & Universal Studios',
     duration: '5 Days / 4 Nights',
-    priceFrom: 'LKR 245,000',
+    durationDays: 5,
+    priceFrom: 'LKR 265,000',
+    packageBasis: 'Per Person • Twin Share',
     flightRoute: 'Colombo (CMB) — Singapore (SIN)',
+    airlines: 'Singapore Airlines / SriLankan Airlines (Direct)',
+    hotelTier: '3★/4★ Central Singapore Hotel (Daily Breakfast)',
+    visaInfo: 'Singapore Tourist e-Visa Included',
     heroBg: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?auto=format&fit=crop&w=1920&q=80',
-    introText: "Experience the Lion City with zero stress. Our curated Singapore itinerary covers Marina Bay Sands, Gardens by the Bay, Sentosa Island, and Universal Studios in one sleek package.",
+    introText: "Experience the Lion City with zero hassle on our all-inclusive 5 Days / 4 Nights Singapore tour. Includes direct flights from Colombo, Singapore e-Visa, Marina Bay & Merlion city sightseeing, Gardens by the Bay conservatories, Sentosa Cable Car & Wings of Time, and Universal Studios Singapore.",
+    inclusions: [
+      'Return Direct Air Ticket (CMB–SIN–CMB) on SriLankan / Singapore Airlines',
+      '4 Nights Central Singapore Hotel Stay with Daily Breakfast & Changi Airport Transfers',
+      'Singapore City Orientation (Merlion Park, Marina Bay, Civic District, Chinatown & Little India)',
+      'Gardens by the Bay (Cloud Forest & Flower Dome / Supertree Grove) + Sentosa Cable Car & Wings of Time',
+      'Full-Day Universal Studios Singapore Entry Ticket + Singapore Tourist e-Visa Processing'
+    ],
     highlights: [
       { label: '3 iconic precincts', sub: 'Marina Bay • Sentosa • Orchard', img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=85' },
-      { label: '5 days', sub: 'Action-packed luxury', img: 'https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=800&q=85' },
-      { label: 'world-class wonders', sub: 'Supertree Grove & Cloud Forest', img: 'https://images.unsplash.com/photo-1506351421178-63b52a2d2562?auto=format&fit=crop&w=800&q=85' },
-      { label: 'theme park thrills', sub: 'Universal Studios Sentosa', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Jewel Changi Rain Vortex', img: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=85' }
+      { label: '5 days / 4 nights', sub: 'Flights + Visa + Attractions', img: 'https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=800&q=85' },
+      { label: 'world-class wonders', sub: 'Gardens by the Bay Supertrees', img: 'https://images.unsplash.com/photo-1506351421178-63b52a2d2562?auto=format&fit=crop&w=800&q=85' },
+      { label: 'theme park thrills', sub: 'Universal Studios Singapore', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=85' },
+      { label: 'airport icon', sub: 'Jewel Changi Rain Vortex', img: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'vietnam',
     name: 'VIETNAM',
     country: 'Vietnam',
-    tagline: 'Emerald Karst Bays, Golden Bridges & Lantern Towns',
-    duration: '7 Days / 6 Nights',
-    priceFrom: 'LKR 215,000',
-    flightRoute: 'Colombo (CMB) — Hanoi (HAN) / Da Nang',
+    tagline: 'Ha Long Bay Luxury Cruise, Golden Hand Bridge & Hoi An Lanterns',
+    duration: '6 Days / 5 Nights',
+    durationDays: 6,
+    priceFrom: 'LKR 285,000',
+    packageBasis: 'Per Person • Twin Share',
+    flightRoute: 'Colombo (CMB) — Hanoi (HAN) & Da Nang (DAD)',
+    airlines: 'Malaysia Airlines / AirAsia + Domestic Vietnam Flight',
+    hotelTier: '4★ Hotels + 1N 5★ Ha Long Bay Overnight Cruise',
+    visaInfo: 'Vietnam 30-Day Tourist e-Visa Included',
     heroBg: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1568849676085-51415703900f?auto=format&fit=crop&w=1920&q=80',
-    introText: "Discover the magic of Vietnam across three iconic regions: historic Hanoi, an overnight luxury cruise on Ha Long Bay, and Central Vietnam's Golden Bridge at Ba Na Hills & Hoi An.",
+    introText: "Discover Vietnam from North to Central on a curated 6 Days / 5 Nights tour: explore Hanoi's Old Quarter & Train Street, sail overnight aboard a 5-star Ha Long Bay cabin cruise with all meals, and fly to Da Nang for Ba Na Hills' Golden Hand Bridge and lantern-lit Hoi An.",
+    inclusions: [
+      'Return International Air Tickets + Domestic Vietnam Flight (Hanoi to Da Nang)',
+      '4 Nights 4★ Hotels in Hanoi & Da Nang (Daily Breakfast) + 1 Night 5★ Ha Long Bay Cruise (Full Board)',
+      'Ba Na Hills Cable Car Excursion, Golden Hand Bridge, French Village & Fantasy Park Buffet Lunch',
+      'Hoi An Ancient Town Lantern Evening Tour & Cam Thanh Coconut Basket Boat Ride',
+      'Vietnam 30-Day Tourist e-Visa + English-Speaking Guide & All Private AC Transfers'
+    ],
     highlights: [
-      { label: '3 gems in Vietnam', sub: 'Hanoi • Ha Long • Da Nang', img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=85' },
-      { label: '6 days', sub: 'Cruise & heritage tour', img: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=85' },
-      { label: 'breathtaking views', sub: 'Golden Hand Bridge Ba Na Hills', img: 'https://images.unsplash.com/photo-1568849676085-51415703900f?auto=format&fit=crop&w=800&q=85' },
-      { label: 'overnight bay cruise', sub: 'Ha Long luxury deck cruise', img: 'https://images.unsplash.com/photo-1504457047772-27faf1c00561?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Hoi An lantern boat on canal', img: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=85' }
+      { label: '3 gems in Vietnam', sub: 'Hanoi • Ha Long Bay • Da Nang', img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=85' },
+      { label: '6 days / 5 nights', sub: 'Intl + Domestic Flights + Cruise', img: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=85' },
+      { label: 'mountain cable car', sub: 'Golden Hand Bridge Ba Na Hills', img: 'https://images.unsplash.com/photo-1568849676085-51415703900f?auto=format&fit=crop&w=800&q=85' },
+      { label: 'overnight bay cruise', sub: '5★ Ha Long Bay balcony cabin', img: 'https://images.unsplash.com/photo-1504457047772-27faf1c00561?auto=format&fit=crop&w=800&q=85' },
+      { label: 'heritage lantern town', sub: 'Hoi An lantern boat & night market', img: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'maldives',
     name: 'MALDIVES',
     country: 'Maldives',
-    tagline: 'Overwater Villas, Crystal Lagoons & Private Atoll Luxury',
+    tagline: 'Private Island Resorts, Overwater Villas & Turquoise Lagoons',
     duration: '4 Days / 3 Nights',
-    priceFrom: 'LKR 185,000',
-    flightRoute: 'Colombo (CMB) — Malé (MLE) (1 Hr Direct)',
+    durationDays: 4,
+    priceFrom: 'LKR 215,000',
+    packageBasis: 'Per Person • Twin Share',
+    flightRoute: 'Colombo (CMB) — Malé (MLE) (1h 15m Direct)',
+    airlines: 'SriLankan Airlines (Direct Daily Flights)',
+    hotelTier: '4★ Private Island Resort (Beach / Water Villa Options)',
+    visaInfo: 'Free 30-Day Visa on Arrival for Sri Lankans',
     heroBg: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=1920&q=80',
-    introText: "Just a 60-minute flight from Colombo! We arrange seamless speedboat or seaplane transfers to handpicked Maldivian island resorts with beach and overwater villa options.",
+    introText: "Just 75 minutes nonstop from Colombo! Escape for 4 Days / 3 Nights to a handpicked Maldivian private island resort with combined return speedboat transfers, Half Board / Full Board dining, crystal-clear reef snorkeling, and seamless Beach or Overwater Villa upgrades.",
+    inclusions: [
+      'Return Direct Air Ticket (Colombo–Malé–Colombo) on SriLankan Airlines',
+      '3 Nights 4★ Private Island Resort Stay (Beach Villa, with Overwater Villa Upgrades Available)',
+      'Half Board / Full Board Resort Meal Plan (Buffet Breakfast, Dinner & Resort Taxes / Green Tax)',
+      'Return Combined Speedboat Transfers between Velana International Airport & Resort Island',
+      'Free 30-Day Maldivian Visa on Arrival for Sri Lankans + Honeymoon Bed/Cake Amenities (on request)'
+    ],
     highlights: [
       { label: 'private island resorts', sub: 'North & South Malé Atolls', img: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=85' },
-      { label: '4 days', sub: 'Pure tropical bliss', img: 'https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=800&q=85' },
-      { label: 'luxury water villas', sub: 'Overwater decks & plunge pool', img: 'https://images.unsplash.com/photo-1578922746465-3a80a228f223?auto=format&fit=crop&w=800&q=85' },
-      { label: 'all-inclusive dining', sub: 'Ocean dining & candlelit sunset', img: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Reef sharks, rays & coral diving', img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=85' }
+      { label: '4 days / 3 nights', sub: '1h 15m Direct + Speedboat', img: 'https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=800&q=85' },
+      { label: 'villa upgrades', sub: 'Beach & Overwater pool villas', img: 'https://images.unsplash.com/photo-1578922746465-3a80a228f223?auto=format&fit=crop&w=800&q=85' },
+      { label: 'resort meal plans', sub: 'Half Board to All-Inclusive dining', img: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=85' },
+      { label: 'lagoon experiences', sub: 'House-reef snorkeling & sunset cruise', img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'india',
     name: 'INDIA',
     country: 'India',
-    tagline: 'Royal Palaces, Taj Mahal Wonders, Kashmir Valleys & Spiritual Trails',
+    tagline: 'Golden Triangle (Delhi, Taj Mahal & Jaipur), Kashmir & Kerala',
     duration: '6 Days / 5 Nights',
-    priceFrom: 'LKR 149,000',
-    flightRoute: 'Colombo (CMB) — Delhi (DEL) / Kochi / Chennai',
+    durationDays: 6,
+    priceFrom: 'LKR 195,000',
+    packageBasis: 'Per Person • Twin Share',
+    flightRoute: 'Colombo (CMB) — New Delhi (DEL) (Direct)',
+    airlines: 'SriLankan Airlines / Air India / IndiGo (Direct)',
+    hotelTier: '4★ Hotels in Delhi, Agra & Jaipur (Breakfast & Dinner)',
+    visaInfo: 'India 30-Day Tourist e-Visa Included',
     heroBg: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1920&q=80',
-    introText: "We've crafted rich itineraries across India—from the iconic Golden Triangle (Delhi, Agra & Jaipur) to snowy Kashmir, serene Kerala backwaters, and sacred Buddhist & Hindu pilgrimage tours.",
+    introText: "Explore India's iconic 6 Days / 5 Nights Golden Triangle departing direct from Colombo to New Delhi. Witness the Taj Mahal at sunrise, Agra Fort, Jaipur's royal Amer Fort & Hawa Mahal, and Old & New Delhi monuments — with Kashmir, Kerala & Buddhist pilgrimage extensions available.",
+    inclusions: [
+      'Return Direct Air Ticket (CMB–DEL–CMB) on SriLankan Airlines / Air India / IndiGo',
+      '5 Nights 4★ Hotel Accommodation across Delhi (2N), Agra (1N) & Jaipur (2N) with Breakfast & Dinner',
+      'Sunrise Taj Mahal & Agra Fort Guided Visit + Fatehpur Sikri Heritage Stop',
+      'Jaipur Amer Fort, Hawa Mahal (Palace of Winds), City Palace & Jantar Mantar Sightseeing',
+      'Delhi India Gate, Qutub Minar & Lotus Temple Tour + Private AC Vehicle Throughout & India e-Visa'
+    ],
     highlights: [
-      { label: '3 royal cities', sub: 'Delhi • Agra • Jaipur', img: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=85' },
-      { label: '6 days', sub: 'Heritage & culture', img: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=85' },
-      { label: 'timeless wonders', sub: 'Hawa Mahal Palace of Winds', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=85' },
-      { label: 'authentic cuisine', sub: 'Royal Mughlai & street chai', img: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Amer Fort & Jaipur palaces', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=85' }
+      { label: '3 royal cities', sub: 'New Delhi • Agra • Jaipur', img: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=85' },
+      { label: '6 days / 5 nights', sub: 'Direct Flights + 4★ Half Board', img: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=85' },
+      { label: 'Pink City palaces', sub: 'Hawa Mahal & City Palace Jaipur', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=85' },
+      { label: 'half-board dining', sub: 'Daily hotel breakfast & dinner', img: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=85' },
+      { label: 'hilltop fortress', sub: 'Amer Fort & Taj Mahal sunrise', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=85' }
     ]
   },
   {
     id: 'azerbaijan',
     name: 'AZERBAIJAN',
     country: 'Azerbaijan',
-    tagline: 'Land of Fire, European-Style Boulevards & Caucasus Snow Peaks',
+    tagline: 'Baku European Boulevards, Flame Towers & Caucasus Snow Peaks',
     duration: '6 Days / 5 Nights',
-    priceFrom: 'LKR 255,000',
+    durationDays: 6,
+    priceFrom: 'LKR 295,000',
+    packageBasis: 'Per Person • Twin Share',
     flightRoute: 'Colombo (CMB) — Baku (GYD)',
+    airlines: 'Air Arabia / Flydubai / Qatar Airways',
+    hotelTier: '4★ Central Baku Hotel (Daily Buffet Breakfast)',
+    visaInfo: 'Azerbaijan ASAN e-Visa Included',
     heroBg: 'https://images.unsplash.com/photo-1596306499300-0b7b1689b9f6?auto=format&fit=crop&w=1920&q=85',
     footerBg: 'https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=1920&q=80',
-    introText: "Experience where East meets Europe! Our 6-day Azerbaijan tour takes you through ultra-modern Baku, the ancient Flame Temples of Absheron, and the alpine peaks of Gabala & Shahdag.",
+    introText: "Discover where East meets Europe on our 6 Days / 5 Nights Azerbaijan holiday. Stroll Baku's Caspian Seaside Boulevard and UNESCO Old City, photograph Zaha Hadid's Heydar Aliyev Center & the glowing Flame Towers, visit the ancient Fire Temple, and ride alpine cable cars at Shahdag & Gabala.",
+    inclusions: [
+      'Return Economy Air Ticket (CMB–GYD–CMB) via Sharjah / Dubai / Doha with Baggage',
+      '5 Nights 4★ Central Baku Hotel Accommodation with Daily Buffet Breakfast',
+      'Baku City & Old Town Tour (Icherisheher, Maiden Tower, Flame Towers, Highland Park & Boulevard)',
+      'Absheron Peninsula Tour (Ateshgah Fire Temple & Yanar Dag Burning Mountain) + Heydar Aliyev Photo Stop',
+      'Full-Day Shahdag Mountain Resort (Cable Car Ticket Included) or Gabala Nohur Lake Tour + ASAN e-Visa'
+    ],
     highlights: [
-      { label: '3 regions explored', sub: 'Baku • Gabala • Shahdag', img: 'https://images.unsplash.com/photo-1596306499300-0b7b1689b9f6?auto=format&fit=crop&w=800&q=85' },
-      { label: '6 days', sub: 'Euro-Asian luxury', img: 'https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=800&q=85' },
-      { label: 'architectural icons', sub: 'Heydar Aliyev Center & Towers', img: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=85' },
-      { label: 'mountain cable cars', sub: 'Shahdag & Tufandag snow resort', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85' },
-      { label: 'enjoy the vibe', sub: 'Old City Maiden Tower & Caspian', img: 'https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=800&q=85' }
+      { label: '3 regions explored', sub: 'Baku • Absheron/Gabala • Shahdag', img: 'https://images.unsplash.com/photo-1596306499300-0b7b1689b9f6?auto=format&fit=crop&w=800&q=85' },
+      { label: '6 days / 5 nights', sub: 'Flights + 4★ Baku + e-Visa', img: 'https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=800&q=85' },
+      { label: 'architectural icons', sub: 'Heydar Aliyev Center & Flame Towers', img: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=85' },
+      { label: 'alpine cable cars', sub: 'Shahdag & Tufandag snow peaks', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85' },
+      { label: 'UNESCO Old City', sub: 'Maiden Tower & Caspian Boulevard', img: 'https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=800&q=85' }
     ]
   }
 ];
@@ -1023,15 +1120,17 @@ export default function App() {
   const [selectedVisaId, setSelectedVisaId] = useState('canada');
   const [visaNote, setVisaNote] = useState('');
 
-  // Footer Request Form State
+  // Footer Request Form State & On-Site Live Chat Box State
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     service: 'Outbound Tour Package',
-    destination: 'Bali',
+    destination: 'Bali, Indonesia',
     comment: ''
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [incomingChatInquiry, setIncomingChatInquiry] = useState(null);
 
   const activeDest = DESTINATIONS.find((d) => d.id === selectedCountryId) || DESTINATIONS[0];
   const activeVisa = VISA_COUNTRIES.find((v) => v.id === selectedVisaId) || VISA_COUNTRIES[0];
@@ -1102,13 +1201,30 @@ export default function App() {
     setSelectedCountryId(id);
     const found = DESTINATIONS.find((d) => d.id === id);
     if (found) {
-      setCustomConfig((prev) => ({ ...prev, destination: found.country }));
+      setCustomConfig((prev) => ({
+        ...prev,
+        destination: found.country,
+        days: found.durationDays || prev.days
+      }));
       setFormData((prev) => ({ ...prev, destination: found.country }));
     }
     setActiveTimelineDay(0);
   };
 
-  // Send Custom Package to Yash Holidays WhatsApp
+  // Unified Inquiry Dispatcher: opens On-Site Live Chat Box (guaranteed visible) & launches WhatsApp tab
+  const dispatchInquiry = (plainText, title = 'Your Travel Quote Request', launchWhatsAppTab = true) => {
+    setIncomingChatInquiry({ title, message: plainText });
+    setIsChatOpen(true);
+    if (launchWhatsAppTab) {
+      try {
+        window.open(buildWhatsAppUrl(plainText), '_blank', 'noopener,noreferrer');
+      } catch {
+        // LiveChatWidget provides guaranteed 1-click WhatsApp / Email / Copy fallback
+      }
+    }
+  };
+
+  // Send Custom Package to Yash Holidays Live Chat & WhatsApp
   const sendCustomToWhatsApp = () => {
     const addons = [
       customConfig.includeFlights ? 'Return Air Tickets' : null,
@@ -1120,36 +1236,32 @@ export default function App() {
 
     const paxDetails = `${totalCustomPax} Pax (${customAdults} Adult${customAdults > 1 ? 's' : ''}${customChildren > 0 ? `, ${customChildren} Child${customChildren > 1 ? 'ren' : ''}` : ''}${customInfants > 0 ? `, ${customInfants} Infant${customInfants > 1 ? 's' : ''}` : ''})`;
 
-    const dateLine = customConfig.departureDate || customConfig.arrivalDate
-      ? `%0A• *Travel Dates:* ${customConfig.departureDate || 'Flexible'}${customConfig.arrivalDate ? ` to ${customConfig.arrivalDate}` : ''}`
-      : '';
+    const dateLine =
+      customConfig.departureDate || customConfig.arrivalDate
+        ? `\n• Travel Dates: ${customConfig.departureDate || 'Flexible'}${
+            customConfig.arrivalDate ? ` to ${customConfig.arrivalDate}` : ''
+          }`
+        : '';
 
     const noteLine = customConfig.specialNote.trim()
-      ? `%0A• *Special Message / Note:* ${encodeURIComponent(customConfig.specialNote.trim())}`
+      ? `\n• Special Message / Note: ${customConfig.specialNote.trim()}`
       : '';
 
-    const text = `Hello Yash Holidays! ✈️%0A%0AI would like to request a *Customized Tour Package* quote:%0A• *Destination:* ${encodeURIComponent(
-      customConfig.destination
-    )}%0A• *Duration:* ${customConfig.days} Days / ${customConfig.days - 1} Nights${dateLine}%0A• *Travelers:* ${encodeURIComponent(
-      paxDetails
-    )}%0A• *Hotel Category:* ${encodeURIComponent(
-      customConfig.hotelClass
-    )}%0A• *Included Services:* ${encodeURIComponent(addons || 'Land Package Only')}${noteLine}%0A%0APlease share the best package quotation!`;
-    window.open(`https://wa.me/94775841144?text=${text}`, '_blank');
+    const plainText = `Hello Yash Holidays!\n\nI would like to request a Customized Tour Package quote:\n• Destination: ${customConfig.destination}\n• Duration: ${customConfig.days} Days / ${customConfig.days - 1} Nights${dateLine}\n• Travelers: ${paxDetails}\n• Hotel Category: ${customConfig.hotelClass}\n• Included Services: ${addons || 'Land Package Only'}${noteLine}\n\nPlease share the best package quotation!`;
+
+    dispatchInquiry(plainText, `${customConfig.destination} Custom Tour Quote`, true);
   };
 
-  // Send Visit Visa Inquiry to WhatsApp
+  // Send Visit Visa Inquiry to Live Chat & WhatsApp
   const sendVisaInquiryToWhatsApp = (countryName, visaType) => {
     const extraMsg = visaNote.trim()
-      ? `%0A• *My Message / Travel Plan:* ${encodeURIComponent(visaNote.trim())}`
+      ? `\n• My Message / Travel Plan: ${visaNote.trim()}`
       : '';
-    const text = `Hello Yash Holidays Visa Desk! 🛂%0A%0AI need assistance with a *Visit Visa*:%0A• *Country:* ${encodeURIComponent(
-      countryName
-    )}%0A• *Visa Type:* ${encodeURIComponent(visaType)}${extraMsg}%0A%0APlease share the required document checklist and visa fee details.`;
-    window.open(`https://wa.me/94775841144?text=${text}`, '_blank');
+    const plainText = `Hello Yash Holidays Visa Desk!\n\nI need assistance with a Visit Visa:\n• Country: ${countryName}\n• Visa Type: ${visaType}${extraMsg}\n\nPlease share the required document checklist and visa fee details.`;
+    dispatchInquiry(plainText, `${countryName} Visit Visa Inquiry`, true);
   };
 
-  // Send Air Ticket Inquiry to WhatsApp
+  // Send Air Ticket Inquiry to Live Chat & WhatsApp
   const sendFlightQuoteToWhatsApp = (e) => {
     e.preventDefault();
     const flightPaxSummary = `${totalFlightPax} Pax (${flightAdults} Adult${flightAdults > 1 ? 's' : ''}${flightChildren > 0 ? `, ${flightChildren} Child${flightChildren > 1 ? 'ren' : ''}` : ''}${flightInfants > 0 ? `, ${flightInfants} Infant${flightInfants > 1 ? 's' : ''}` : ''})`;
@@ -1164,40 +1276,35 @@ export default function App() {
         ? (flightForm.legs || [])
             .map(
               (leg, idx) =>
-                `• *Flight ${idx + 1}:* ${encodeURIComponent(leg.from || 'TBD')} ➔ ${encodeURIComponent(
-                  leg.to || 'TBD'
-                )} (${leg.departDate || 'Flexible Date'})`
+                `• Flight ${idx + 1}: ${leg.from || 'TBD'} ➔ ${leg.to || 'TBD'} (${leg.departDate || 'Flexible Date'})`
             )
-            .join('%0A')
-        : `• *From:* ${encodeURIComponent(flightForm.from || 'Colombo (CMB)')}%0A• *To:* ${encodeURIComponent(
-            flightForm.to || 'Any Destination'
-          )}%0A• *Departure:* ${flightForm.departDate || 'Flexible Dates'}${
+            .join('\n')
+        : `• From: ${flightForm.from || 'Colombo (CMB)'}\n• To: ${flightForm.to || 'Any Destination'}\n• Departure: ${
+            flightForm.departDate || 'Flexible Dates'
+          }${
             flightForm.tripType === 'Round Trip'
-              ? `%0A• *Return:* ${flightForm.returnDate || 'Flexible / N/A'}`
+              ? `\n• Return: ${flightForm.returnDate || 'Flexible / N/A'}`
               : ''
           }`;
 
-    const optionsLine = extraFlags.length > 0 ? `%0A• *Fare Options:* ${encodeURIComponent(extraFlags.join(', '))}` : '';
+    const optionsLine = extraFlags.length > 0 ? `\n• Fare Options: ${extraFlags.join(', ')}` : '';
 
-    const text = `Hello Yash Holidays Air Ticketing Desk! ✈️%0A%0APlease share the best airfare for:%0A• *Trip Type:* ${
-      flightForm.tripType
-    }%0A${routeDetails}%0A• *Passengers:* ${encodeURIComponent(flightPaxSummary)}%0A• *Cabin:* ${
-      flightForm.cabin
-    }%0A• *Preferred Airline:* ${encodeURIComponent(
-      flightForm.preferredAirline
-    )}${optionsLine}%0A• *Special Note:* ${encodeURIComponent(flightForm.note || 'Lowest / Best Connection')}`;
-    window.open(`https://wa.me/94775841144?text=${text}`, '_blank');
+    const plainText = `Hello Yash Holidays Air Ticketing Desk!\n\nPlease share the best airfare for:\n• Trip Type: ${flightForm.tripType}\n${routeDetails}\n• Passengers: ${flightPaxSummary}\n• Cabin: ${flightForm.cabin}\n• Preferred Airline: ${flightForm.preferredAirline}${optionsLine}\n• Special Note: ${flightForm.note || 'Lowest / Best Connection'}`;
+    dispatchInquiry(plainText, `${flightForm.tripType} Air Ticket Quote`, true);
   };
 
-  // Handle Lead Form Submit
+  const buildLeadPlainText = () =>
+    `Hello Yash Holidays!\n\nNew Website Inquiry:\n• Name: ${formData.name || 'Traveler'}\n• Phone / WhatsApp: ${formData.phone || 'Not provided'}\n• Service: ${formData.service}\n• Destination: ${formData.destination}\n• Note: ${formData.comment || 'Please call me back with details.'}`;
+
+  // Handle Lead Form Submit -> Immediately prepares & opens in Live Chat Box
   const handleFormSubmit = (e) => {
     e.preventDefault();
     setFormSubmitted(true);
+    dispatchInquiry(buildLeadPlainText(), 'Inquiry Ready for Yash Holidays Desk', false);
   };
 
   const sendLeadToWhatsApp = () => {
-    const text = `Hello Yash Holidays!%0A%0A*New Website Inquiry*%0A• *Name:* ${formData.name || 'Traveler'}%0A• *Phone:* ${formData.phone}%0A• *Service:* ${formData.service}%0A• *Destination:* ${formData.destination}%0A• *Note:* ${formData.comment || 'Please call me back with details.'}`;
-    window.open(`https://wa.me/94775841144?text=${text}`, '_blank');
+    dispatchInquiry(buildLeadPlainText(), 'Inquiry Sent to WhatsApp Desk', true);
   };
 
   // Customer Reviews State (with LocalStorage Persistence & Customization)
@@ -1375,8 +1482,8 @@ export default function App() {
   };
 
   const handleShareReviewWhatsApp = (rev) => {
-    const text = `Hello Yash Holidays! 🌟%0A%0A*Customer Review from ${encodeURIComponent(rev.name)}*%0A• *Tour:* ${encodeURIComponent(rev.tour)} (${rev.location})%0A• *Rating:* ${'⭐'.repeat(rev.rating)}%0A• *Review:* "${encodeURIComponent(rev.review)}"`;
-    window.open(`https://wa.me/94775841144?text=${text}`, '_blank');
+    const plainText = `Hello Yash Holidays!\n\nI read the verified traveler review by ${rev.name} for "${rev.tour}" and would like a quotation to book a similar package!`;
+    dispatchInquiry(plainText, `Book Similar: ${rev.tour}`, true);
   };
 
   const filteredReviews =
@@ -1573,6 +1680,7 @@ export default function App() {
             setFormSubmitted={setFormSubmitted}
             handleFormSubmit={handleFormSubmit}
             sendLeadToWhatsApp={sendLeadToWhatsApp}
+            onOpenLiveChat={() => setIsChatOpen(true)}
             googleMapsUrl={GOOGLE_MAPS_LOCATION_URL}
             googleReviewsUrl={GOOGLE_REVIEWS_URL}
           />
@@ -1598,6 +1706,8 @@ export default function App() {
             totalCustomPax={totalCustomPax}
             updateCustomPax={updateCustomPax}
             sendCustomToWhatsApp={sendCustomToWhatsApp}
+            onOpenLiveChat={() => setIsChatOpen(true)}
+            dispatchInquiry={dispatchInquiry}
             reviewsList={reviewsList}
             isOwnerMode={isOwnerMode}
             handleOpenAddReview={handleOpenAddReview}
@@ -1616,6 +1726,7 @@ export default function App() {
             setFormSubmitted={setFormSubmitted}
             handleFormSubmit={handleFormSubmit}
             sendLeadToWhatsApp={sendLeadToWhatsApp}
+            onOpenLiveChat={() => setIsChatOpen(true)}
             googleMapsUrl={GOOGLE_MAPS_LOCATION_URL}
             googleReviewsUrl={GOOGLE_REVIEWS_URL}
           />
@@ -1632,6 +1743,19 @@ export default function App() {
         isOwnerMode={isOwnerMode}
         setIsOwnerMode={setIsOwnerMode}
         setIsOwnerLoginModalOpen={setIsOwnerLoginModalOpen}
+      />
+
+      <LiveChatWidget
+        isOpen={isChatOpen}
+        setIsOpen={setIsChatOpen}
+        incomingInquiry={incomingChatInquiry}
+        clearIncomingInquiry={() => setIncomingChatInquiry(null)}
+        destinations={DESTINATIONS}
+        visaCountries={VISA_COUNTRIES}
+        handleSelectCountry={handleSelectCountry}
+        navigateToTab={navigateToTab}
+        hotlinePhone={HOTLINE_PHONE}
+        officialEmail={OFFICIAL_EMAIL}
       />
 
       <Suspense fallback={null}>

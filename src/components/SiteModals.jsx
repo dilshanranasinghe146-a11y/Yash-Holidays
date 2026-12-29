@@ -47,19 +47,6 @@ export const SiteModals = ({
 
   return (
   <>
-    {/* Desktop-only Single Floating WhatsApp Action Button (Bottom Right) */}
-    <a
-      href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20visited%20your%20website%20and%20would%20like%20to%20plan%20a%20trip."
-      target="_blank"
-      rel="noreferrer"
-      title="WhatsApp Yash Holidays (+94 77 584 1144)"
-      aria-label="Chat on WhatsApp with Yash Holidays"
-      className="hidden min-[1101px]:inline-flex fixed bottom-6 right-6 z-40 items-center gap-2.5 px-4 py-3 rounded-full bg-[var(--coral)] hover:bg-[var(--coral-hover)] text-white font-semibold text-sm shadow-card transition-colors min-[1101px]:hover:-translate-y-0.5"
-    >
-      <WhatsAppIcon className="w-5 h-5 text-white" />
-      <span>WhatsApp</span>
-    </a>
-
     {/* Review Customizer Modal (Owner Mode) */}
     {isReviewModalOpen && (
       <div
@@ -321,7 +308,7 @@ export const SiteModals = ({
           <div className="px-5 py-3 border-t border-[var(--sky-100)] bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-[var(--muted)]">Verified Yash Holidays Traveler Photo</span>
             <a
-              href={`https://wa.me/94775841144?text=${encodeURIComponent(
+              href={`https://api.whatsapp.com/send?phone=94775841144&text=${encodeURIComponent(
                 `Hello Yash Holidays! I love this customer photo at ${activePhotoModal.title} (${activePhotoModal.location}). Can you share a tour package for this destination?`
               )}`}
               target="_blank"

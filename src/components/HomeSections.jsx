@@ -86,6 +86,8 @@ export const HomeSections = ({
   totalCustomPax,
   updateCustomPax,
   sendCustomToWhatsApp,
+  onOpenLiveChat,
+  dispatchInquiry,
   reviewsList,
   isOwnerMode,
   handleOpenAddReview,
@@ -169,11 +171,27 @@ export const HomeSections = ({
 
   const handleQuickEnquire = (e) => {
     e.preventDefault();
+    const fullCountry = quickDest === 'Bali' ? 'Bali, Indonesia' : quickDest;
+    const matched = destinations.find(
+      (d) => d.country === fullCountry || (quickDest === 'Bali' && d.id === 'bali')
+    );
+    if (matched) {
+      handleSelectCountry(matched.id);
+    }
     setCustomConfig((prev) => ({
       ...prev,
-      destination: quickDest === 'Bali' ? 'Bali, Indonesia' : quickDest,
+      destination: fullCountry,
+      days: matched?.durationDays || prev.days,
       departureDate: quickDate || prev.departureDate,
     }));
+    if (dispatchInquiry) {
+      const targetDest = matched || activeDest;
+      dispatchInquiry(
+        `Hello Yash Holidays!\n\nI would like a tour package quote for:\n• Destination: ${fullCountry}\n• Package Duration: ${targetDest.duration} (Starting from ${targetDest.priceFrom} per person)\n• Preferred Travel Date: ${quickDate || 'Flexible Dates'}\n\nPlease share the full itinerary and best rate!`,
+        `${fullCountry} Tour Enquiry`,
+        false
+      );
+    }
     const el = document.getElementById('customizer');
     if (el) {
       const y = el.getBoundingClientRect().top + window.scrollY - 80;
@@ -322,11 +340,14 @@ export const HomeSections = ({
                 </span>
                 <span className="w-px h-4 bg-[var(--sky-200)]" aria-hidden="true" />
                 <span className="font-bold text-[var(--ocean-700)]">
-                  Packages from {activeDest.priceFrom}
+                  From {activeDest.priceFrom}{' '}
+                  <span className="text-xs font-medium text-[var(--muted)]">
+                    ({activeDest.packageBasis || 'Per Person • Twin Share'})
+                  </span>
                 </span>
               </div>
 
-              <div className="flex items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#customizer"
                   onClick={() =>
@@ -334,6 +355,7 @@ export const HomeSections = ({
                       ...prev,
                       destination:
                         activeDest.country === 'Bali' ? 'Bali, Indonesia' : activeDest.country,
+                      days: activeDest.durationDays || prev.days,
                     }))
                   }
                   className="btn-coral px-6 py-3 text-sm whitespace-nowrap justify-center"
@@ -343,11 +365,20 @@ export const HomeSections = ({
                 </a>
 
                 <a
-                  href={`https://wa.me/94775841144?text=${encodeURIComponent(
-                    `Hello Yash Holidays! I would like a quote for ${activeDest.country} (${activeDest.duration}).`
+                  href={`https://api.whatsapp.com/send?phone=94775841144&text=${encodeURIComponent(
+                    `Hello Yash Holidays! I would like a quote for ${activeDest.country} (${activeDest.duration}, starting from ${activeDest.priceFrom} per person).`
                   )}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (dispatchInquiry) {
+                      dispatchInquiry(
+                        `Hello Yash Holidays! I would like a quote for ${activeDest.country} (${activeDest.duration}, starting from ${activeDest.priceFrom} per person).`,
+                        `${activeDest.country} Tour Quote`,
+                        false
+                      );
+                    }
+                  }}
                   className="btn-outline-ocean bg-white/95 px-5 py-3 text-sm whitespace-nowrap justify-center"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#15803D]" />
@@ -474,11 +505,20 @@ export const HomeSections = ({
               </a>
 
               <a
-                href={`https://wa.me/94775841144?text=${encodeURIComponent(
-                  `Hello Yash Holidays! I would like a quote for ${activeDest.country} (${activeDest.duration}).`
+                href={`https://api.whatsapp.com/send?phone=94775841144&text=${encodeURIComponent(
+                  `Hello Yash Holidays! I would like a quote for ${activeDest.country} (${activeDest.duration}, starting from ${activeDest.priceFrom} per person).`
                 )}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  if (dispatchInquiry) {
+                    dispatchInquiry(
+                      `Hello Yash Holidays! I would like a quote for ${activeDest.country} (${activeDest.duration}, starting from ${activeDest.priceFrom} per person).`,
+                      `${activeDest.country} Tour Quote`,
+                      false
+                    );
+                  }
+                }}
                 className="btn-outline-ocean bg-white w-full py-3 px-3 text-xs sm:text-sm font-semibold justify-center shadow-sm"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#15803D]" />
@@ -569,7 +609,13 @@ export const HomeSections = ({
               <select
                 id="hero-quick-dest"
                 value={quickDest}
-                onChange={(e) => setQuickDest(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setQuickDest(val);
+                  const full = val === 'Bali' ? 'Bali, Indonesia' : val;
+                  const found = destinations.find((d) => d.country === full);
+                  if (found) handleSelectCountry(found.id);
+                }}
                 className="travel-select w-full h-[52px] min-h-[52px] px-3.5 text-sm sm:text-base rounded-[12px]"
               >
                 <option value="Bali">Bali, Indonesia</option>
@@ -755,7 +801,7 @@ export const HomeSections = ({
                       </button>
                     ) : (
                       <a
-                        href={`https://wa.me/94775841144?text=Hello%20Yash%20Holidays,%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(
+                        href={`https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays,%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(
                           srv.title
                         )}.`}
                         target="_blank"
@@ -816,7 +862,7 @@ export const HomeSections = ({
 
                   <div className="px-6 py-4 border-t border-[var(--sky-100)] flex items-center justify-between">
                     <a
-                      href={`https://wa.me/94775841144?text=Hello%20Yash%20Holidays,%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(
+                      href={`https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays,%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(
                         srv.title
                       )}.`}
                       target="_blank"
@@ -1020,8 +1066,8 @@ export const HomeSections = ({
                       <Plane className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
                       <span className="truncate max-w-[190px] sm:max-w-none">{activeDest.flightRoute}</span>
                     </span>
-                    <span className="px-2.5 py-1 rounded-[8px] bg-[var(--ocean-700)] text-white text-[11px] font-bold shadow-sm whitespace-nowrap">
-                      {activeDest.priceFrom}
+                    <span className="px-2.5 py-1 rounded-[8px] bg-[var(--ocean-700)] text-white text-[11px] font-bold shadow-sm whitespace-nowrap shrink-0">
+                      From {activeDest.priceFrom}
                     </span>
                   </div>
 
@@ -1088,6 +1134,30 @@ export const HomeSections = ({
                     {activeDest.introText}
                   </p>
 
+                  {/* Verified Market Package Inclusions & Meta Summary */}
+                  {activeDest.inclusions && activeDest.inclusions.length > 0 && (
+                    <div className="mt-4 p-3.5 sm:p-4 rounded-xl bg-[var(--mist)] border border-[var(--sky-200)] space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--sky-200)]">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ocean-700)]">
+                          All-Inclusive Package Details ({activeDest.packageBasis || 'Per Person • Twin Share'})
+                        </span>
+                        {activeDest.visaInfo && (
+                          <span className="text-[11px] font-semibold text-[#15803D]">
+                            • {activeDest.visaInfo}
+                          </span>
+                        )}
+                      </div>
+                      <ul className="space-y-1.5 text-xs text-[var(--ink)]">
+                        {activeDest.inclusions.map((inc, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--lagoon)] shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{inc}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {/* Unified Editorial Experiential Highlights */}
                   <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-0 sm:divide-x divide-[var(--sky-200)] border-y border-[var(--sky-200)] py-2.5 sm:py-3 bg-[var(--mist)]/75 rounded-xl px-3">
                     {activeDest.highlights.slice(2, 5).map((item, idx) => (
@@ -1110,19 +1180,43 @@ export const HomeSections = ({
                 </div>
 
                 <div className="pt-3 border-t border-[var(--sky-100)] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-                  <a
-                    href="#customizer"
-                    onClick={() =>
-                      setCustomConfig((prev) => ({
-                        ...prev,
-                        destination: activeDest.country,
-                      }))
-                    }
-                    className="btn-coral px-4 sm:px-5 py-2.5 text-xs sm:text-sm"
-                  >
-                    <span>Tailor {activeDest.country} Trip</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href="#customizer"
+                      onClick={() =>
+                        setCustomConfig((prev) => ({
+                          ...prev,
+                          destination: activeDest.country,
+                          days: activeDest.durationDays || prev.days,
+                        }))
+                      }
+                      className="btn-coral px-4 sm:px-5 py-2.5 text-xs sm:text-sm"
+                    >
+                      <span>Tailor {activeDest.country} Trip</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+
+                    {onOpenLiveChat && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (dispatchInquiry) {
+                            dispatchInquiry(
+                              `Hello Yash Holidays! Please share the full brochure and latest dates for ${activeDest.country} (${activeDest.duration} — From ${activeDest.priceFrom} per person).`,
+                              `${activeDest.country} Package Details`,
+                              false
+                            );
+                          } else {
+                            onOpenLiveChat();
+                          }
+                        }}
+                        className="btn-outline-ocean bg-white px-4 py-2.5 text-xs sm:text-sm"
+                      >
+                        <MessageCircle className="w-4 h-4 shrink-0 text-[var(--ocean-500)]" aria-hidden="true" />
+                        <span>Live Chat Quote</span>
+                      </button>
+                    )}
+                  </div>
 
                   <button
                     type="button"
@@ -1201,7 +1295,7 @@ export const HomeSections = ({
                     <span>Customize {stageInfo.countryShort} Tour</span>
                   </a>
                   <a
-                    href={`https://wa.me/94775841144?text=Hi%20Yash%20Holidays!%20Please%20send%20me%20the%20itinerary%20details%20for%20${encodeURIComponent(
+                    href={`https://api.whatsapp.com/send?phone=94775841144&text=Hi%20Yash%20Holidays!%20Please%20send%20me%20the%20itinerary%20details%20for%20${encodeURIComponent(
                       stageInfo.countryShort
                     )}.`}
                     target="_blank"
@@ -1369,8 +1463,14 @@ export const HomeSections = ({
                 </div>
                 <p className="text-sm text-[var(--mist)] leading-relaxed">
                   Routes: <span className="font-semibold text-white">{activeDest.flightRoute}</span>
+                  {activeDest.airlines && (
+                    <>
+                      <br />
+                      Airlines: <span className="font-medium text-[var(--sky-200)]">{activeDest.airlines}</span>
+                    </>
+                  )}
                   <br />
-                  Return air tickets with baggage on top global airlines.
+                  Return air tickets with checked &amp; cabin baggage on top global airlines.
                 </p>
               </div>
 
@@ -1380,7 +1480,11 @@ export const HomeSections = ({
                   <h3 className="font-serif text-xl font-bold text-white">Transfers &amp; Visa</h3>
                 </div>
                 <p className="text-sm text-[var(--mist)] leading-relaxed">
-                  Private AC transfers from the airport to the hotels &amp; all sightseeing tours, plus full Tourist Visa processing support.
+                  Private AC airport &amp; sightseeing transfers throughout, plus{' '}
+                  <span className="font-semibold text-white">
+                    {activeDest.visaInfo || 'full Tourist Visa processing support'}
+                  </span>
+                  .
                 </p>
               </div>
 
@@ -1390,7 +1494,13 @@ export const HomeSections = ({
                   <h3 className="font-serif text-xl font-bold text-white">Hotels &amp; Insurance</h3>
                 </div>
                 <p className="text-sm text-[var(--mist)] leading-relaxed">
-                  Comfortable 3★, 4★, or 5★ accommodation (2 people per room, daily breakfasts included) + complete Travel Insurance.
+                  {activeDest.hotelTier ? (
+                    <>
+                      <span className="font-semibold text-white">{activeDest.hotelTier}</span> (Twin share, upgrades to 5★ &amp; pool villas available) + complete Travel Insurance.
+                    </>
+                  ) : (
+                    'Comfortable 3★, 4★, or 5★ accommodation (2 people per room, daily breakfasts included) + complete Travel Insurance.'
+                  )}
                 </p>
               </div>
             </div>
@@ -1794,7 +1904,7 @@ export const HomeSections = ({
                 </button>
               ) : (
                 <a
-                  href="https://wa.me/94775841144?text=Hello%20Yash%20Holidays!%20I%20would%20like%20to%20share%20my%20travel%20experience%20and%20submit%20a%20review."
+                  href="https://api.whatsapp.com/send?phone=94775841144&text=Hello%20Yash%20Holidays!%20I%20would%20like%20to%20share%20my%20travel%20experience%20and%20submit%20a%20review."
                   target="_blank"
                   rel="noreferrer"
                   className="btn-outline-ocean bg-white px-4 py-2 text-xs"
