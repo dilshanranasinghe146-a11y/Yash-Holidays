@@ -1,5 +1,6 @@
 import React from 'react';
-import { Plane, Compass } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Plane, Compass, Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import yashLogo from '../assets/yash-logo.jpg';
 
 // Official WhatsApp vector icon (pure vector, zero glow)
@@ -342,3 +343,488 @@ export const PassportStampAccent = ({ code = 'CMB', label = 'BORALESGAMUWA • L
     </div>
   </div>
 );
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const SHORT_MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+const toLocalIsoDate = (year, monthIndex, day) =>
+  `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+const getTodayLocalIso = () => {
+  const now = new Date();
+  return toLocalIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+};
+
+const parseLocalIsoDate = (iso) => {
+  if (!iso || typeof iso !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  if (monthIndex < 0 || monthIndex > 11 || day < 1 || day > 31) return null;
+  const probe = new Date(year, monthIndex, day);
+  if (
+    probe.getFullYear() !== year ||
+    probe.getMonth() !== monthIndex ||
+    probe.getDate() !== day
+  ) {
+    return null;
+  }
+  return { year, monthIndex, day, date: probe };
+};
+
+export const formatTravelDateDisplay = (iso) => {
+  const parsed = parseLocalIsoDate(iso);
+  if (!parsed) return '';
+  return `${String(parsed.day).padStart(2, '0')} ${SHORT_MONTH_NAMES[parsed.monthIndex]} ${parsed.year}`;
+};
+
+// Interactive custom calendar date picker with always-visible calendar icon badge
+export const TravelDatePicker = ({
+  id,
+  name,
+  value = '',
+  onChange,
+  min,
+  allowPast = false,
+  disabled = false,
+  placeholder = 'Select Date',
+  disabledPlaceholder = 'Not required (One Way)',
+  ariaLabel,
+  className = '',
+}) => {
+  const todayIso = React.useMemo(() => getTodayLocalIso(), []);
+  const effectiveMin = React.useMemo(() => {
+    if (min && parseLocalIsoDate(min)) {
+      if (allowPast) return min;
+      return min > todayIso ? min : todayIso;
+    }
+    return allowPast ? '' : todayIso;
+  }, [min, allowPast, todayIso]);
+
+  const initialMonthSeed = React.useMemo(() => {
+    const fromVal = parseLocalIsoDate(value);
+    if (fromVal) return { year: fromVal.year, monthIndex: fromVal.monthIndex };
+    const fromMin = parseLocalIsoDate(effectiveMin);
+    if (fromMin) return { year: fromMin.year, monthIndex: fromMin.monthIndex };
+    const now = new Date();
+    return { year: now.getFullYear(), monthIndex: now.getMonth() };
+  }, [value, effectiveMin]);
+
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [viewYear, setViewYear] = React.useState(initialMonthSeed.year);
+  const [viewMonth, setViewMonth] = React.useState(initialMonthSeed.monthIndex);
+  const [popoverPos, setPopoverPos] = React.useState({
+    top: '0px',
+    bottom: 'auto',
+    left: 0,
+    width: 308,
+  });
+
+  const wrapperRef = React.useRef(null);
+  const triggerRef = React.useRef(null);
+  const popoverRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (disabled && isOpen) {
+      setIsOpen(false);
+    }
+  }, [disabled, isOpen]);
+
+  const syncViewToSeed = React.useCallback(() => {
+    const fromVal = parseLocalIsoDate(value);
+    if (fromVal) {
+      setViewYear(fromVal.year);
+      setViewMonth(fromVal.monthIndex);
+      return;
+    }
+    const fromMin = parseLocalIsoDate(effectiveMin);
+    if (fromMin && effectiveMin > todayIso) {
+      setViewYear(fromMin.year);
+      setViewMonth(fromMin.monthIndex);
+      return;
+    }
+    const now = new Date();
+    setViewYear(now.getFullYear());
+    setViewMonth(now.getMonth());
+  }, [value, effectiveMin, todayIso]);
+
+  const updatePopoverPosition = React.useCallback(() => {
+    if (!triggerRef.current || typeof window === 'undefined') return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const popupWidth = Math.min(312, vw - 24);
+    const neededSpace = 385;
+
+    const clampedLeft = Math.max(12, Math.min(rect.left, vw - popupWidth - 12));
+    const spaceBelow = vh - rect.bottom;
+    const spaceAbove = rect.top;
+    const openAbove = spaceBelow < neededSpace && spaceAbove > spaceBelow;
+
+    if (openAbove) {
+      setPopoverPos({
+        top: 'auto',
+        bottom: `${Math.max(12, vh - rect.top + 6)}px`,
+        left: clampedLeft,
+        width: popupWidth,
+      });
+    } else {
+      setPopoverPos({
+        top: `${Math.max(12, rect.bottom + 6)}px`,
+        bottom: 'auto',
+        left: clampedLeft,
+        width: popupWidth,
+      });
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
+    updatePopoverPosition();
+
+    const handleOutside = (event) => {
+      const target = event.target;
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    const handleViewportChange = () => {
+      if (!triggerRef.current) return;
+      const rect = triggerRef.current.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) {
+        setIsOpen(false);
+        return;
+      }
+      updatePopoverPosition();
+    };
+
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('scroll', handleViewportChange, true);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange, true);
+    };
+  }, [isOpen, updatePopoverPosition]);
+
+  const handleToggle = () => {
+    if (disabled) return;
+    if (!isOpen) {
+      syncViewToSeed();
+      updatePopoverPosition();
+    }
+    setIsOpen((prev) => !prev);
+  };
+
+  const handlePrevMonth = () => {
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear((y) => y - 1);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear((y) => y + 1);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  };
+
+  const handleSelectIso = (iso) => {
+    if (effectiveMin && iso < effectiveMin) return;
+    onChange(iso);
+    setIsOpen(false);
+  };
+
+  const yearOptions = React.useMemo(() => {
+    const baseYear = new Date().getFullYear();
+    const startYear = allowPast ? baseYear - 2 : baseYear;
+    const endYear = baseYear + 5;
+    const years = [];
+    for (let y = startYear; y <= endYear; y += 1) {
+      years.push(y);
+    }
+    if (!years.includes(viewYear)) {
+      years.push(viewYear);
+      years.sort((a, b) => a - b);
+    }
+    return years;
+  }, [allowPast, viewYear]);
+
+  const calendarCells = React.useMemo(() => {
+    const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstWeekday; i += 1) {
+      cells.push(null);
+    }
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const iso = toLocalIsoDate(viewYear, viewMonth, day);
+      cells.push({
+        day,
+        iso,
+        isDisabled: Boolean(effectiveMin && iso < effectiveMin),
+        isSelected: iso === value,
+        isToday: iso === todayIso,
+      });
+    }
+    return cells;
+  }, [viewYear, viewMonth, effectiveMin, value, todayIso]);
+
+  const displayValue = formatTravelDateDisplay(value);
+  const quickPickIso = effectiveMin && effectiveMin > todayIso ? effectiveMin : todayIso;
+  const quickPickLabel =
+    effectiveMin && effectiveMin > todayIso
+      ? `From ${formatTravelDateDisplay(effectiveMin)}`
+      : 'Today';
+
+  return (
+    <div ref={wrapperRef} className="relative w-full">
+      {name ? <input type="hidden" name={name} value={value || ''} /> : null}
+
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label={ariaLabel || placeholder}
+        onClick={handleToggle}
+        className={`travel-input group w-full min-h-[46px] pl-3.5 pr-2 py-2 text-left flex items-center justify-between gap-2 transition-colors ${
+          isOpen ? 'border-[var(--ocean-500)] ring-2 ring-[#55B3E6]/25' : ''
+        } ${
+          disabled
+            ? 'opacity-50 cursor-not-allowed bg-[var(--mist)]'
+            : 'cursor-pointer bg-white hover:border-[var(--ocean-500)]'
+        } ${className}`}
+      >
+        <span
+          className={`truncate text-xs sm:text-sm ${
+            displayValue
+              ? 'text-[var(--ink)] font-semibold'
+              : 'text-[#7A94A6] font-normal'
+          } ${value && !disabled ? 'pr-6' : ''}`}
+        >
+          {displayValue || (disabled ? disabledPlaceholder : placeholder)}
+        </span>
+
+        <span
+          aria-hidden="true"
+          className={`inline-flex items-center justify-center w-8 h-8 rounded-[8px] shrink-0 transition-colors ${
+            disabled
+              ? 'bg-[var(--sky-100)]/70 text-[var(--muted)]'
+              : isOpen || displayValue
+              ? 'bg-[var(--ocean-700)] text-white'
+              : 'bg-[var(--sky-100)] text-[var(--ocean-700)] group-hover:bg-[var(--ocean-500)] group-hover:text-white'
+          }`}
+        >
+          <Calendar className="w-4 h-4 shrink-0" />
+        </span>
+      </button>
+
+      {value && !disabled && (
+        <button
+          type="button"
+          aria-label="Clear selected date"
+          title="Clear date"
+          onClick={(e) => {
+            e.stopPropagation();
+            onChange('');
+          }}
+          className="absolute right-11 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--sky-100)] transition-colors"
+        >
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      )}
+
+      {isOpen &&
+        !disabled &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            role="dialog"
+            aria-modal="false"
+            aria-label={ariaLabel ? `${ariaLabel} calendar` : 'Select date calendar'}
+            style={{
+              position: 'fixed',
+              top: popoverPos.top,
+              bottom: popoverPos.bottom,
+              left: `${popoverPos.left}px`,
+              width: `${popoverPos.width}px`,
+              zIndex: 9999,
+            }}
+            className="rounded-2xl bg-white border border-[var(--sky-200)] shadow-[0_18px_42px_rgba(20,50,74,0.18)] p-3.5 select-none"
+          >
+            {/* Month & Year Navigation Header */}
+            <div className="flex items-center justify-between gap-1.5 pb-2.5 mb-2.5 border-b border-[var(--sky-100)]">
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                aria-label="Previous month"
+                className="w-8 h-8 rounded-lg border border-[var(--sky-200)] bg-[var(--mist)] hover:bg-[var(--sky-100)] hover:border-[var(--ocean-500)] text-[var(--ink)] inline-flex items-center justify-center transition-colors shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              <div className="flex items-center gap-1.5 flex-1 justify-center min-w-0">
+                <select
+                  aria-label="Select month"
+                  value={viewMonth}
+                  onChange={(e) => setViewMonth(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-[var(--sky-200)] bg-white text-xs font-bold text-[var(--ink)] focus:outline-none focus:border-[var(--ocean-500)] cursor-pointer"
+                >
+                  {MONTH_NAMES.map((mName, idx) => (
+                    <option key={mName} value={idx}>
+                      {mName}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Select year"
+                  value={viewYear}
+                  onChange={(e) => setViewYear(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-[var(--sky-200)] bg-white text-xs font-bold text-[var(--ink)] focus:outline-none focus:border-[var(--ocean-500)] cursor-pointer"
+                >
+                  {yearOptions.map((yr) => (
+                    <option key={yr} value={yr}>
+                      {yr}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                aria-label="Next month"
+                className="w-8 h-8 rounded-lg border border-[var(--sky-200)] bg-[var(--mist)] hover:bg-[var(--sky-100)] hover:border-[var(--ocean-500)] text-[var(--ink)] inline-flex items-center justify-center transition-colors shrink-0"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Weekday Header */}
+            <div className="grid grid-cols-7 gap-1 mb-1 text-center">
+              {WEEKDAY_LABELS.map((dayName) => (
+                <span
+                  key={dayName}
+                  className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] py-1"
+                >
+                  {dayName}
+                </span>
+              ))}
+            </div>
+
+            {/* Selectable Day Grid */}
+            <div className="grid grid-cols-7 gap-1">
+              {calendarCells.map((cell, idx) => {
+                if (!cell) {
+                  return <span key={`empty-${idx}`} className="h-9" aria-hidden="true" />;
+                }
+                return (
+                  <button
+                    key={cell.iso}
+                    type="button"
+                    disabled={cell.isDisabled}
+                    aria-label={`${cell.day} ${MONTH_NAMES[viewMonth]} ${viewYear}`}
+                    aria-pressed={cell.isSelected}
+                    onClick={() => handleSelectIso(cell.iso)}
+                    className={`h-9 w-full rounded-[9px] text-xs font-semibold inline-flex items-center justify-center transition-colors ${
+                      cell.isSelected
+                        ? 'bg-[var(--coral)] text-white font-bold shadow-sm'
+                        : cell.isDisabled
+                        ? 'text-[var(--muted)] opacity-35 cursor-not-allowed'
+                        : cell.isToday
+                        ? 'border border-[var(--ocean-500)] bg-[var(--sky-100)]/60 text-[var(--ocean-700)] font-bold hover:bg-[var(--ocean-500)] hover:text-white'
+                        : 'text-[var(--ink)] hover:bg-[var(--sky-100)] hover:text-[var(--ocean-700)]'
+                    }`}
+                  >
+                    {cell.day}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Quick Action Footer */}
+            <div className="mt-3 pt-2.5 border-t border-[var(--sky-100)] flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => handleSelectIso(quickPickIso)}
+                className="px-2.5 py-1.5 rounded-lg bg-[var(--sky-100)] hover:bg-[var(--ocean-500)] text-[var(--ocean-700)] hover:text-white text-[11px] font-bold transition-colors"
+              >
+                {quickPickLabel}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onChange('');
+                  setIsOpen(false);
+                }}
+                className="px-2.5 py-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--mist)] text-[11px] font-semibold transition-colors"
+              >
+                Flexible / Clear
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+};

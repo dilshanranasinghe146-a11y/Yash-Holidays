@@ -29,6 +29,7 @@ import {
   FlightPathDivider,
   SectionWave,
   PassportStampAccent,
+  TravelDatePicker,
 } from './TravelUI';
 import visitVisaImg from '../assets/services/visit-visa.jpg';
 import outboundToursImg from '../assets/services/outbound-tours.jpg';
@@ -592,7 +593,7 @@ export const HomeSections = ({
       </section>
 
       {/* Overlapping Quick-Enquiry Bar (Uniform 52px Baseline, Single-Column Mobile) */}
-      <div className="relative z-20 -mt-10 sm:-mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-30 -mt-10 sm:-mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <form
           onSubmit={handleQuickEnquire}
           className="bg-white rounded-[16px] border border-[var(--sky-200)] shadow-card p-4 sm:p-5"
@@ -636,12 +637,14 @@ export const HomeSections = ({
               >
                 Preferred Travel Date
               </label>
-              <input
+              <TravelDatePicker
                 id="hero-quick-date"
-                type="date"
+                name="quickDate"
+                ariaLabel="Preferred Travel Date"
+                placeholder="Select Travel Date"
                 value={quickDate}
-                onChange={(e) => setQuickDate(e.target.value)}
-                className="travel-input w-full h-[52px] min-h-[52px] px-3.5 text-sm sm:text-base rounded-[12px]"
+                onChange={setQuickDate}
+                className="h-[52px] min-h-[52px] rounded-[12px]"
               />
             </div>
 
@@ -1615,12 +1618,20 @@ export const HomeSections = ({
                   <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
                   <span>Departure Date</span>
                 </label>
-                <input
+                <TravelDatePicker
                   id="custom-depart-date"
-                  type="date"
+                  name="customDepartDate"
+                  ariaLabel="Departure Date"
+                  placeholder="Select Departure Date"
                   value={customConfig.departureDate}
-                  onChange={(e) => setCustomConfig({ ...customConfig, departureDate: e.target.value })}
-                  className="travel-input w-full px-4 py-2.5"
+                  onChange={(val) =>
+                    setCustomConfig((prev) => ({
+                      ...prev,
+                      departureDate: val,
+                      arrivalDate:
+                        prev.arrivalDate && val && prev.arrivalDate < val ? '' : prev.arrivalDate,
+                    }))
+                  }
                 />
               </div>
 
@@ -1632,13 +1643,16 @@ export const HomeSections = ({
                   <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
                   <span>Arrival / Return Date</span>
                 </label>
-                <input
+                <TravelDatePicker
                   id="custom-arrival-date"
-                  type="date"
+                  name="customArrivalDate"
+                  ariaLabel="Arrival or Return Date"
+                  placeholder="Select Return Date"
                   min={customConfig.departureDate || undefined}
                   value={customConfig.arrivalDate}
-                  onChange={(e) => setCustomConfig({ ...customConfig, arrivalDate: e.target.value })}
-                  className="travel-input w-full px-4 py-2.5"
+                  onChange={(val) =>
+                    setCustomConfig((prev) => ({ ...prev, arrivalDate: val }))
+                  }
                 />
               </div>
             </div>

@@ -1118,6 +1118,7 @@ export default function App() {
 
   // Visa Page State (Default to Canada so user immediately sees the new Visit Visa additions)
   const [selectedVisaId, setSelectedVisaId] = useState('canada');
+  const [visaTravelDate, setVisaTravelDate] = useState('');
   const [visaNote, setVisaNote] = useState('');
 
   // Footer Request Form State & On-Site Live Chat Box State
@@ -1126,6 +1127,7 @@ export default function App() {
     phone: '',
     service: 'Outbound Tour Package',
     destination: 'Bali, Indonesia',
+    travelDate: '',
     comment: ''
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -1254,10 +1256,13 @@ export default function App() {
 
   // Send Visit Visa Inquiry to Live Chat & WhatsApp
   const sendVisaInquiryToWhatsApp = (countryName, visaType) => {
+    const dateLine = visaTravelDate
+      ? `\n• Intended Travel Date: ${visaTravelDate}`
+      : '';
     const extraMsg = visaNote.trim()
       ? `\n• My Message / Travel Plan: ${visaNote.trim()}`
       : '';
-    const plainText = `Hello Yash Holidays Visa Desk!\n\nI need assistance with a Visit Visa:\n• Country: ${countryName}\n• Visa Type: ${visaType}${extraMsg}\n\nPlease share the required document checklist and visa fee details.`;
+    const plainText = `Hello Yash Holidays Visa Desk!\n\nI need assistance with a Visit Visa:\n• Country: ${countryName}\n• Visa Type: ${visaType}${dateLine}${extraMsg}\n\nPlease share the required document checklist and visa fee details.`;
     dispatchInquiry(plainText, `${countryName} Visit Visa Inquiry`, true);
   };
 
@@ -1294,7 +1299,9 @@ export default function App() {
   };
 
   const buildLeadPlainText = () =>
-    `Hello Yash Holidays!\n\nNew Website Inquiry:\n• Name: ${formData.name || 'Traveler'}\n• Phone / WhatsApp: ${formData.phone || 'Not provided'}\n• Service: ${formData.service}\n• Destination: ${formData.destination}\n• Note: ${formData.comment || 'Please call me back with details.'}`;
+    `Hello Yash Holidays!\n\nNew Website Inquiry:\n• Name: ${formData.name || 'Traveler'}\n• Phone / WhatsApp: ${formData.phone || 'Not provided'}\n• Service: ${formData.service}\n• Destination: ${formData.destination}${
+      formData.travelDate ? `\n• Preferred Travel Date: ${formData.travelDate}` : ''
+    }\n• Note: ${formData.comment || 'Please call me back with details.'}`;
 
   // Handle Lead Form Submit -> Immediately prepares & opens in Live Chat Box
   const handleFormSubmit = (e) => {
@@ -1625,6 +1632,8 @@ export default function App() {
             selectedVisaId={selectedVisaId}
             setSelectedVisaId={setSelectedVisaId}
             activeVisa={activeVisa}
+            visaTravelDate={visaTravelDate}
+            setVisaTravelDate={setVisaTravelDate}
             visaNote={visaNote}
             setVisaNote={setVisaNote}
             sendVisaInquiryToWhatsApp={sendVisaInquiryToWhatsApp}

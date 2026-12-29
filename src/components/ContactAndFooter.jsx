@@ -9,8 +9,9 @@ import {
   Mail,
   Lock,
   ArrowRight,
+  Calendar,
 } from 'lucide-react';
-import { YashLogo, WhatsAppIcon, GoogleIcon, SectionWave } from './TravelUI';
+import { YashLogo, WhatsAppIcon, GoogleIcon, SectionWave, TravelDatePicker } from './TravelUI';
 
 export const ContactSection = ({
   formData,
@@ -60,7 +61,9 @@ export const ContactSection = ({
                     href={`mailto:yashholidays.lk@gmail.com?subject=${encodeURIComponent(
                       `Travel Inquiry from ${formData.name || 'Website Visitor'} (${formData.service})`
                     )}&body=${encodeURIComponent(
-                      `Name: ${formData.name}\nPhone: ${formData.phone}\nService: ${formData.service}\nDestination: ${formData.destination}\nNote: ${formData.comment || 'Please call me back with details.'}`
+                      `Name: ${formData.name}\nPhone: ${formData.phone}\nService: ${formData.service}\nDestination: ${formData.destination}${
+                        formData.travelDate ? `\nPreferred Travel Date: ${formData.travelDate}` : ''
+                      }\nNote: ${formData.comment || 'Please call me back with details.'}`
                     )}`}
                     className="btn-outline-ocean bg-white w-full py-2.5 text-xs"
                   >
@@ -169,6 +172,24 @@ export const ContactSection = ({
                         <option value="Other / Worldwide">Worldwide / Visa / Tickets</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-travel-date"
+                      className="text-xs uppercase tracking-wider text-[var(--ink)] font-semibold mb-1.5 flex items-center gap-1.5"
+                    >
+                      <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
+                      <span>Preferred Travel Date (Optional)</span>
+                    </label>
+                    <TravelDatePicker
+                      id="contact-travel-date"
+                      name="travelDate"
+                      ariaLabel="Preferred Travel Date"
+                      placeholder="Select Travel Date (Optional)"
+                      value={formData.travelDate || ''}
+                      onChange={(val) => setFormData({ ...formData, travelDate: val })}
+                    />
                   </div>
 
                   <div>

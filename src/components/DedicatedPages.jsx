@@ -36,6 +36,7 @@ import {
   YashLogo,
   PaxSelector,
   VISA_COUNTRY_CODES,
+  TravelDatePicker,
 } from './TravelUI';
 import { ContactSection } from './ContactAndFooter';
 import visitVisaImg from '../assets/services/visit-visa.jpg';
@@ -45,6 +46,8 @@ export const VisaServicesPage = ({
   selectedVisaId,
   setSelectedVisaId,
   activeVisa,
+  visaTravelDate = '',
+  setVisaTravelDate,
   visaNote,
   setVisaNote,
   sendVisaInquiryToWhatsApp,
@@ -262,6 +265,24 @@ export const VisaServicesPage = ({
                 Our Boralesgamuwa Visa Desk audits your bank statements, prepares your professional embassy cover letter, books VFS/Embassy appointments, and provides flight &amp; hotel itineraries for{' '}
                 <strong>{activeVisa.country}</strong>.
               </p>
+
+              <div>
+                <label
+                  htmlFor="visa-travel-date"
+                  className="text-xs uppercase tracking-wider text-[var(--ink)] mb-1.5 font-semibold flex items-center gap-1.5"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
+                  <span>Intended Travel Date (Optional)</span>
+                </label>
+                <TravelDatePicker
+                  id="visa-travel-date"
+                  name="visaTravelDate"
+                  ariaLabel="Intended Travel Date"
+                  placeholder="Select Intended Travel Date"
+                  value={visaTravelDate}
+                  onChange={(val) => setVisaTravelDate && setVisaTravelDate(val)}
+                />
+              </div>
 
               <div>
                 <label
@@ -598,6 +619,10 @@ export const AirTicketsPage = ({
         if (field === 'to' && i === index + 1 && (!leg.from || leg.from === oldTo)) {
           return { ...leg, from: newValue };
         }
+        // Keep chronological leg dates valid if an earlier leg moves forward
+        if (field === 'departDate' && newValue && i > index && leg.departDate && leg.departDate < newValue) {
+          return { ...leg, departDate: '' };
+        }
         return leg;
       });
       return { ...prev, legs: updated };
@@ -833,15 +858,18 @@ export const AirTicketsPage = ({
                               <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)]" aria-hidden="true" />
                               <span>Departure Date</span>
                             </label>
-                            <input
-                              id={`multi-date-${idx}`}
-                              name={`multiDate-${idx}`}
-                              type="date"
-                              min={prevDate || undefined}
-                              value={leg.departDate}
-                              onChange={(e) => handleLegFieldChange(idx, 'departDate', e.target.value)}
-                              className="travel-input w-full sm:w-56 px-3.5 py-2 text-xs sm:text-sm min-h-[44px] bg-white"
-                            />
+                            <div className="w-full sm:w-60">
+                              <TravelDatePicker
+                                id={`multi-date-${idx}`}
+                                name={`multiDate-${idx}`}
+                                ariaLabel={`Flight ${idx + 1} Departure Date`}
+                                placeholder="Select Departure Date"
+                                min={prevDate || undefined}
+                                value={leg.departDate}
+                                onChange={(val) => handleLegFieldChange(idx, 'departDate', val)}
+                                className="min-h-[44px]"
+                              />
+                            </div>
                           </div>
                         </div>
                       );
@@ -930,13 +958,23 @@ export const AirTicketsPage = ({
                         <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
                         <span>Departure Date</span>
                       </label>
-                      <input
+                      <TravelDatePicker
                         id="flight-depart"
                         name="departDate"
-                        type="date"
+                        ariaLabel="Departure Date"
+                        placeholder="Select Departure Date"
                         value={flightForm.departDate}
-                        onChange={(e) => setFlightForm({ ...flightForm, departDate: e.target.value })}
-                        className="travel-input w-full px-4 py-2.5 min-h-[44px]"
+                        onChange={(val) =>
+                          setFlightForm((prev) => ({
+                            ...prev,
+                            departDate: val,
+                            returnDate:
+                              prev.returnDate && val && prev.returnDate < val
+                                ? ''
+                                : prev.returnDate,
+                          }))
+                        }
+                        className="min-h-[46px]"
                       />
                     </div>
 
@@ -948,15 +986,19 @@ export const AirTicketsPage = ({
                         <Calendar className="w-3.5 h-3.5 text-[var(--ocean-500)] shrink-0" aria-hidden="true" />
                         <span>Return Date {flightForm.tripType === 'One Way' && '(Optional)'}</span>
                       </label>
-                      <input
+                      <TravelDatePicker
                         id="flight-return"
                         name="returnDate"
-                        type="date"
+                        ariaLabel="Return Date"
+                        placeholder="Select Return Date"
+                        disabledPlaceholder="One Way (No Return)"
                         min={flightForm.departDate || undefined}
                         disabled={flightForm.tripType === 'One Way'}
                         value={flightForm.returnDate}
-                        onChange={(e) => setFlightForm({ ...flightForm, returnDate: e.target.value })}
-                        className="travel-input w-full px-4 py-2.5 min-h-[44px] disabled:opacity-45"
+                        onChange={(val) =>
+                          setFlightForm((prev) => ({ ...prev, returnDate: val }))
+                        }
+                        className="min-h-[46px]"
                       />
                     </div>
                   </div>
